@@ -118,7 +118,7 @@ export function StoreDetailPage() {
                   매출 파일 올리기
                 </h3>
                 <p className={styles.uploadDesc}>
-                  날짜별 매출 CSV를 올리면 매출 흐름과 방문객당 매출을 계산해요
+                  날짜별이나 시간대별 매출 CSV를 올리면 매출 흐름과 방문객당 매출을 계산해요
                 </p>
                 <SalesUploadSection storeId={store.storeId} />
               </section>

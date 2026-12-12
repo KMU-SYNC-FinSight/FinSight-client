@@ -5,11 +5,13 @@ import { uploadVideo } from '@/api/uploads'
 import { AlertIcon, VideoIcon } from '@/components/icons'
 import { Button } from '@/components/ui/Button'
 import { queryKeys } from '@/hooks/queries'
+import { useScoreRefresh } from '@/hooks/useScoreRefresh'
 import { useUploadPolling } from '@/hooks/useUploadPolling'
 import { toApiDateTime, toRecordedAtValue } from '@/lib/datetime'
 import { validateRecordedAt } from '@/lib/validation'
 import { FilePickField, UploadProgress } from './FilePickField'
 import { RecordedAtField } from './RecordedAtField'
+import { ScoreRefreshNote } from './ScoreRefreshNote'
 import { UploadStepper } from './UploadStepper'
 import { VideoPreview } from './VideoPreview'
 import styles from './UploadPanel.module.css'
@@ -27,21 +29,26 @@ export function VideoUploadSection({ storeId }: { storeId: number }) {
   const [sizeError, setSizeError] = useState<string | null>(null)
 
   const polling = useUploadPolling(uploadId)
+  const scoreRefresh = useScoreRefresh(storeId)
+  const { start: startScoreRefresh } = scoreRefresh
 
   const mutation = useMutation({
-    mutationFn: (input: { file: File; recordedAt: string }) =>
-      uploadVideo(storeId, input.file, toApiDateTime(input.recordedAt), setPercent),
+    mutationFn: async (input: { file: File; recordedAt: string }) => {
+      // 올리기 전 점수 계산 시각을 기억해 두어야 새 점수가 나왔는지 알 수 있다.
+      await scoreRefresh.prepare()
+      return uploadVideo(storeId, input.file, toApiDateTime(input.recordedAt), setPercent)
+    },
     onSuccess: (res) => {
       setUploadId(res.uploadId)
     },
   })
 
-  // 분석이 끝나면 대시보드·리포트가 새 값을 읽도록 캐시를 비운다.
+  // 분석이 끝나면 방문 지표는 저장돼 있고, 점수는 서버가 뒤이어 다시 계산한다.
   useEffect(() => {
     if (!polling.isCompleted) return
-    void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard(storeId) })
-    void queryClient.invalidateQueries({ queryKey: queryKeys.report(storeId) })
-  }, [polling.isCompleted, queryClient, storeId])
+    void queryClient.invalidateQueries({ queryKey: queryKeys.hourlyDashboard(storeId) })
+    startScoreRefresh()
+  }, [polling.isCompleted, queryClient, storeId, startScoreRefresh])
 
   const handleSelect = (selected: File | null) => {
     setSizeError(null)
@@ -65,6 +72,7 @@ export function VideoUploadSection({ storeId }: { storeId: number }) {
     setPercent(0)
     setUploadId(null)
     mutation.reset()
+    scoreRefresh.reset()
   }
 
   const uploadError = mutation.isError ? toApiError(mutation.error).message : null
@@ -146,6 +154,8 @@ export function VideoUploadSection({ storeId }: { storeId: number }) {
               stalledMessage="분석이 늦어지고 있어요. 잠시 후에도 그대로면 mp4 영상으로 다시 올려 주세요."
             />
           </div>
+
+          <ScoreRefreshNote phase={scoreRefresh.phase} score={scoreRefresh.score} />
 
           {(polling.isCompleted || polling.isFailed || polling.isTimedOut) && (
             <Button variant="secondary" size="md" onClick={reset}>
