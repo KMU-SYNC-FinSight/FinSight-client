@@ -4,8 +4,8 @@ import { useMutation } from '@tanstack/react-query'
 import { login } from '@/api/auth'
 import { toApiError } from '@/api/client'
 import { Wordmark } from '@/components/brand/Wordmark'
-import { AlertIcon } from '@/components/icons'
 import { Headline, PageBody } from '@/components/layout/PageBody'
+import { NoticeBox } from '@/components/ui/NoticeBox'
 import { Button } from '@/components/ui/Button'
 import { TextField, usePasswordToggle } from '@/components/ui/TextField'
 import { useToast } from '@/components/ui/Toast'
@@ -13,7 +13,6 @@ import { getKakaoAuthorizeUrl } from '@/lib/kakao'
 import { validateEmail, validateLoginPassword } from '@/lib/validation'
 import { PATHS } from '@/routes/paths'
 import { useAuthStore } from '@/store/authStore'
-import styles from './AuthForm.module.css'
 
 interface LoginLocationState {
   /** RequireAuth 가 넘겨준 원래 목적지 */
@@ -79,27 +78,18 @@ export function LoginPage() {
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.brandBar}>
-        <Wordmark size={30} />
+    <div className="flex flex-auto flex-col">
+      <div className="flex min-h-[calc(var(--topbar-h)+var(--safe-top))] items-center bg-surface px-(--gutter) pt-(--safe-top)">
+        <Wordmark />
       </div>
 
       <PageBody>
-        <div className={styles.headlineArea}>
-          <Headline
-            title={'사장님, 안녕하세요\n오늘 매장 상태를 확인해 보세요'}
-          />
+        <div className="px-(--gutter)">
+          <Headline title={'사장님, 안녕하세요\n오늘 매장 상태를 확인해 보세요'} />
         </div>
 
-        <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          {serverError && (
-            <p className={styles.serverError} role="alert">
-              <span className={styles.serverErrorIcon}>
-                <AlertIcon size={17} strokeWidth={2} />
-              </span>
-              {serverError}
-            </p>
-          )}
+        <form className="flex flex-col gap-5 px-(--gutter)" onSubmit={handleSubmit} noValidate>
+          {serverError && <NoticeBox tone="danger">{serverError}</NoticeBox>}
 
           <TextField
             label="이메일"
@@ -125,27 +115,34 @@ export function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
 
-          <div className={styles.submitArea}>
+          <div className="pt-1">
             <Button type="submit" loading={mutation.isPending}>
               로그인
             </Button>
           </div>
         </form>
 
-        <div className={styles.divider}>
+        <div className="mx-(--gutter) mt-8 flex items-center gap-3 text-caption text-ink-4 before:h-px before:flex-auto before:bg-line-strong after:h-px after:flex-auto after:bg-line-strong">
           <span>또는</span>
         </div>
 
-        <div className={styles.kakaoArea}>
-          <button type="button" className={styles.kakaoButton} onClick={handleKakaoLogin}>
+        <div className="mt-5 px-(--gutter)">
+          <button
+            type="button"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-kakao px-5 text-body-lg font-semibold text-kakao-label transition-colors duration-(--dur-fast) ease-out active:bg-[color-mix(in_srgb,var(--kakao)_88%,var(--ink))]"
+            onClick={handleKakaoLogin}
+          >
             <KakaoIcon />
             카카오 로그인
           </button>
         </div>
 
-        <p className={styles.altAction}>
+        <p className="flex items-center justify-center gap-1 px-(--gutter) pt-8 pb-2 text-body-sm text-ink-2">
           아직 계정이 없나요?
-          <Link to={PATHS.signup} className={styles.altLink}>
+          <Link
+            to={PATHS.signup}
+            className="inline-flex items-center rounded-badge py-1 text-body-lg font-semibold text-ink active:bg-fill"
+          >
             회원가입
           </Link>
         </p>

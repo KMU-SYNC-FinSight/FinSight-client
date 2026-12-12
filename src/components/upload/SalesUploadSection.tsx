@@ -3,14 +3,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toApiError } from '@/api/client'
 import { uploadSalesCsv } from '@/api/uploads'
 import type { SalesUploadResponse } from '@/api/types'
-import { AlertIcon, TableIcon } from '@/components/icons'
+import { TableIcon } from '@/components/icons'
 import { Button } from '@/components/ui/Button'
 import { queryKeys } from '@/hooks/queries'
 import { useUploadPolling } from '@/hooks/useUploadPolling'
 import { CsvResultCard } from './CsvResultCard'
 import { FilePickField, UploadProgress } from './FilePickField'
 import { UploadStepper } from './UploadStepper'
-import styles from './UploadPanel.module.css'
+import { NoticeBox } from '@/components/ui/NoticeBox'
 
 const MAX_CSV_BYTES = 20 * 1024 * 1024
 
@@ -60,12 +60,12 @@ export function SalesUploadSection({ storeId }: { storeId: number }) {
   const isTransferring = mutation.isPending
 
   return (
-    <div className={styles.panel}>
+    <div className="flex flex-col gap-4">
       {!result && (
         <>
           <FilePickField
             accept=".csv,text/csv"
-            icon={<TableIcon size={20} strokeWidth={1.8} />}
+            icon={<TableIcon size={20} />}
             placeholder="CSV 파일 선택"
             hint="같은 날짜는 새 값으로 바뀌어요 · 20MB까지"
             file={file}
@@ -76,12 +76,7 @@ export function SalesUploadSection({ storeId }: { storeId: number }) {
           {isTransferring && percent > 0 && <UploadProgress percent={percent} />}
 
           {(sizeError || uploadError) && (
-            <p className={styles.error} role="alert">
-              <span className={styles.errorIcon}>
-                <AlertIcon size={16} strokeWidth={2} />
-              </span>
-              {sizeError ?? uploadError}
-            </p>
+            <NoticeBox tone="danger">{sizeError ?? uploadError}</NoticeBox>
           )}
 
           <Button
@@ -97,9 +92,9 @@ export function SalesUploadSection({ storeId }: { storeId: number }) {
 
       {result && (
         <>
-          <div className={styles.statusCard}>
-            <div className={styles.statusHead}>
-              <span className={styles.statusFile}>
+          <div className="rounded-md border border-line bg-surface p-4">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <span className="min-w-0 truncate text-caption font-semibold text-ink-2">
                 {polling.data?.originalFileName ?? file?.name ?? '올린 CSV'}
               </span>
             </div>
@@ -116,12 +111,9 @@ export function SalesUploadSection({ storeId }: { storeId: number }) {
           </div>
 
           {result.skippedRows > 0 && (
-            <p className={styles.error} role="alert">
-              <span className={styles.errorIcon}>
-                <AlertIcon size={16} strokeWidth={2} />
-              </span>
+            <NoticeBox tone="warning">
               {result.skippedRows}개 행은 형식이 맞지 않아 제외했어요. 날짜와 금액을 확인해 주세요.
-            </p>
+            </NoticeBox>
           )}
 
           <Button variant="secondary" size="md" onClick={reset}>

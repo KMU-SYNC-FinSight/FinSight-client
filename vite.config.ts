@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
@@ -27,6 +28,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    tailwindcss(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -64,6 +66,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Pretendard 조각(약 90개, 합계 2MB 이상)은 설치 때 전부 받지 않는다.
+        // 화면에 쓰인 글자 범위만 받아서 아래 runtimeCaching 이 보관한다.
+        globIgnores: ['**/PretendardVariable*.woff2'],
         navigateFallback: '/index.html',
         // 금융·매출 데이터를 서비스워커에 남기지 않는다. API 는 언제나 네트워크에서만 읽는다.
         navigateFallbackDenylist: [/^\/api\//],
@@ -71,6 +76,14 @@ export default defineConfig({
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/api/'),
             handler: 'NetworkOnly',
+          },
+          {
+            urlPattern: ({ url }) => /\/PretendardVariable[^/]*\.woff2$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'pretendard',
+              expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
           },
         ],
       },

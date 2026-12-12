@@ -29,7 +29,6 @@ import { gradeMeta, hasScore } from '@/lib/grade'
 import { PATHS } from '@/routes/paths'
 import { useAuthStore } from '@/store/authStore'
 import { PromoCarousel, type PromoSlide } from './PromoCarousel'
-import styles from './StoreListPage.module.css'
 
 /** 상단 안내를 닫으면 다시 띄우지 않는다. */
 const PROMO_DISMISSED_KEY = 'finsight.promoDismissed'
@@ -68,7 +67,7 @@ export function StoreListPage() {
         </>
       ),
       cta: '사용 방법 보기',
-      icon: <TrendIcon size={26} strokeWidth={1.9} />,
+      icon: <TrendIcon size={24} />,
       onClick: () => navigate(PATHS.guide),
     },
     {
@@ -81,9 +80,8 @@ export function StoreListPage() {
         </>
       ),
       cta: hasStores ? '영상 올리러 가기' : '매장 등록하러 가기',
-      icon: <UploadIcon size={26} strokeWidth={1.9} />,
-      onClick: () =>
-        navigate(primaryStoreId ? PATHS.storeDetail(primaryStoreId) : PATHS.storeNew),
+      icon: <UploadIcon size={24} />,
+      onClick: () => navigate(primaryStoreId ? PATHS.storeDetail(primaryStoreId) : PATHS.storeNew),
     },
     {
       title: '리포트로 정리해 드려요',
@@ -95,19 +93,23 @@ export function StoreListPage() {
         </>
       ),
       cta: hasStores ? '리포트 보기' : '매장 등록하러 가기',
-      icon: <DocumentIcon size={26} strokeWidth={1.9} />,
+      icon: <DocumentIcon size={24} />,
       onClick: () => navigate(primaryStoreId ? PATHS.report(primaryStoreId) : PATHS.storeNew),
     },
   ]
 
   return (
-    <div className={styles.page}>
+    <div className="flex flex-auto flex-col bg-surface pb-8">
       {/* 이름을 누르면 내 정보로. 로고·인사말 없이 최소한만 둔다. */}
-      <header className={styles.topRow}>
-        <button type="button" className={styles.identity} onClick={() => navigate(PATHS.my)}>
-          <span className={styles.identityName}>{name ? `${name}님` : '내 정보'}</span>
-          <span className={styles.identityChevron}>
-            <ChevronRightIcon size={20} strokeWidth={2.2} />
+      <header className="flex min-h-[calc(var(--topbar-h)+var(--safe-top))] items-center bg-surface px-(--gutter) pt-(--safe-top)">
+        <button
+          type="button"
+          className="-ml-2 inline-flex items-center gap-1 rounded-md p-2 text-ink active:bg-fill"
+          onClick={() => navigate(PATHS.my)}
+        >
+          <span className="text-title font-semibold">{name ? `${name}님` : '내 정보'}</span>
+          <span className="grid place-items-center text-ink-4">
+            <ChevronRightIcon size={20} />
           </span>
         </button>
       </header>
@@ -126,12 +128,12 @@ export function StoreListPage() {
 
       {stores && stores.length === 0 && (
         <EmptyState
-          icon={<StoreIcon size={26} strokeWidth={1.8} />}
+          icon={<StoreIcon size={32} />}
           title="아직 등록한 매장이 없어요"
           description="매장을 등록하고 영상과 매출을 올리면 운영 점수를 알려드려요"
           action={
             <Button variant="brand" size="md" inline onClick={goToCreate}>
-              <PlusIcon size={18} strokeWidth={2} />첫 매장 등록하기
+              <PlusIcon size={16} />첫 매장 등록하기
             </Button>
           }
         />
@@ -144,9 +146,9 @@ export function StoreListPage() {
           <TodoSection stores={stores} dashboardOf={dashboardOf} />
           <QuickMenu storeId={primaryStoreId} />
 
-          <div className={styles.createArea}>
-            <Button variant="secondary" size="md" onClick={goToCreate}>
-              <PlusIcon size={18} strokeWidth={2} />
+          <div className="px-(--gutter)">
+            <Button variant="secondary" onClick={goToCreate}>
+              <PlusIcon size={20} />
               매장 등록하기
             </Button>
           </div>
@@ -174,22 +176,31 @@ function SummaryStrip({
   const waiting = stores.length - scores.length
 
   return (
-    <dl className={styles.summary}>
-      <div className={styles.summaryItem}>
-        <dt className={styles.summaryLabel}>매장</dt>
-        <dd className={`${styles.summaryValue} num`}>{formatNumber(stores.length)}곳</dd>
+    <dl className="mx-(--gutter) mb-8 flex items-stretch rounded-lg border border-line py-4">
+      <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
+        <dt className="text-micro font-medium text-ink-2">매장</dt>
+        <dd
+          className={`text-section font-semibold text-ink data-[tone=attention]:text-warning-ink num`}
+        >
+          {formatNumber(stores.length)}곳
+        </dd>
       </div>
-      <span className={styles.summaryDivider} />
-      <div className={styles.summaryItem}>
-        <dt className={styles.summaryLabel}>평균 점수</dt>
-        <dd className={`${styles.summaryValue} num`}>
+      <span className="w-px self-stretch bg-line" />
+      <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
+        <dt className="text-micro font-medium text-ink-2">평균 점수</dt>
+        <dd
+          className={`text-section font-semibold text-ink data-[tone=attention]:text-warning-ink num`}
+        >
           {average !== null ? formatScore(average) : '—'}
         </dd>
       </div>
-      <span className={styles.summaryDivider} />
-      <div className={styles.summaryItem}>
-        <dt className={styles.summaryLabel}>데이터 필요</dt>
-        <dd className={`${styles.summaryValue} num`} data-tone={waiting > 0 ? 'attention' : 'calm'}>
+      <span className="w-px self-stretch bg-line" />
+      <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
+        <dt className="text-micro font-medium text-ink-2">데이터 필요</dt>
+        <dd
+          className={`text-section font-semibold text-ink data-[tone=attention]:text-warning-ink num`}
+          data-tone={waiting > 0 ? 'attention' : 'calm'}
+        >
           {formatNumber(waiting)}곳
         </dd>
       </div>
@@ -209,9 +220,9 @@ function TodoSection({
   if (pending.length === 0) return null
 
   return (
-    <section className={styles.block}>
-      <h2 className={styles.blockTitle}>지금 할 일</h2>
-      <ul className={styles.todoList}>
+    <section className="px-(--gutter) pb-8">
+      <h2 className="mb-3 text-section font-semibold text-ink">지금 할 일</h2>
+      <ul className="flex flex-col gap-2">
         {pending.map((store) => (
           <li key={store.storeId}>
             <TodoRow store={store} />
@@ -229,20 +240,22 @@ function TodoRow({ store }: { store: StoreResponse }) {
   return (
     <button
       type="button"
-      className={styles.todoRow}
+      className="flex w-full items-center gap-3 rounded-lg bg-brand-wash p-4 text-left text-brand-ink active:bg-brand-dim"
       onClick={() => {
         selectStore(store.storeId)
         navigate(PATHS.storeDetail(store.storeId))
       }}
     >
-      <span className={styles.todoMark}>
-        <UploadIcon size={18} strokeWidth={1.9} />
+      <span className="grid size-10 shrink-0 place-items-center rounded-md bg-brand-veil">
+        <UploadIcon size={20} />
       </span>
-      <span className={styles.todoBody}>
-        <span className={styles.todoTitle}>{store.name}</span>
-        <span className={styles.todoDesc}>데이터를 올리고 점수를 받아보세요</span>
+      <span className="block min-w-0 flex-auto">
+        <span className="block truncate text-body font-semibold text-ink">{store.name}</span>
+        <span className="mt-0.5 block text-caption font-medium text-brand-ink">
+          데이터를 올리고 점수를 받아보세요
+        </span>
       </span>
-      <ChevronRightIcon size={18} strokeWidth={2} />
+      <ChevronRightIcon size={20} />
     </button>
   )
 }
@@ -253,25 +266,27 @@ function QuickMenu({ storeId }: { storeId: number | null }) {
   if (storeId === null) return null
 
   const items = [
-    { label: '대시보드', icon: <ChartIcon size={20} strokeWidth={1.9} />, to: PATHS.dashboardOf(storeId) },
-    { label: '리포트', icon: <DocumentIcon size={20} strokeWidth={1.9} />, to: PATHS.report(storeId) },
-    { label: '데이터 올리기', icon: <UploadIcon size={20} strokeWidth={1.9} />, to: PATHS.storeDetail(storeId) },
-    { label: '사용 방법', icon: <InfoIcon size={20} strokeWidth={1.9} />, to: PATHS.guide },
+    { label: '대시보드', icon: <ChartIcon size={20} />, to: PATHS.dashboardOf(storeId) },
+    { label: '리포트', icon: <DocumentIcon size={20} />, to: PATHS.report(storeId) },
+    { label: '데이터 올리기', icon: <UploadIcon size={20} />, to: PATHS.storeDetail(storeId) },
+    { label: '사용 방법', icon: <InfoIcon size={20} />, to: PATHS.guide },
   ]
 
   return (
-    <section className={styles.block}>
-      <h2 className={styles.blockTitle}>바로가기</h2>
-      <div className={styles.quickGrid}>
+    <section className="px-(--gutter) pb-8">
+      <h2 className="mb-3 text-section font-semibold text-ink">바로가기</h2>
+      <div className="grid grid-cols-2 gap-2">
         {items.map((item) => (
           <button
             key={item.label}
             type="button"
-            className={styles.quickItem}
+            className="flex items-center gap-3 rounded-lg border border-line p-4 text-left active:bg-fill-alt"
             onClick={() => navigate(item.to)}
           >
-            <span className={styles.quickIcon}>{item.icon}</span>
-            <span className={styles.quickLabel}>{item.label}</span>
+            <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-brand-wash text-brand-ink">
+              {item.icon}
+            </span>
+            <span className="min-w-0 text-caption font-semibold text-ink">{item.label}</span>
           </button>
         ))}
       </div>
@@ -367,12 +382,16 @@ function StoreCarousel({
   }
 
   return (
-    <section className={styles.section}>
-      <div className={styles.sectionHead}>
-        <h2 className={styles.blockTitle}>내 매장</h2>
+    <section className="flex flex-col pb-8">
+      <div className="px-(--gutter)">
+        <h2 className="mb-3 text-section font-semibold text-ink">내 매장</h2>
       </div>
 
-      <div ref={trackRef} className={`${styles.track} no-scrollbar`} onScroll={handleScroll}>
+      <div
+        ref={trackRef}
+        className={`flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth px-(--gutter) no-scrollbar`}
+        onScroll={handleScroll}
+      >
         {slides.map((store, domIndex) => {
           const real = toReal(domIndex)
           return (
@@ -389,25 +408,25 @@ function StoreCarousel({
       </div>
 
       {loop && (
-        <div className={styles.pager}>
+        <div className="flex items-center justify-center gap-2 pt-3">
           <button
             type="button"
-            className={styles.pagerButton}
+            className="grid size-10 place-items-center rounded-full text-ink inset-ring inset-ring-line active:bg-fill"
             onClick={() => step(-1)}
             aria-label="이전 매장"
           >
-            <ChevronLeftIcon size={18} strokeWidth={2.2} />
+            <ChevronLeftIcon size={20} />
           </button>
-          <span className={styles.pagerLabel}>
+          <span className="min-w-11 text-center text-caption font-semibold text-ink-2 tabular-nums">
             {active + 1} / {count}
           </span>
           <button
             type="button"
-            className={styles.pagerButton}
+            className="grid size-10 place-items-center rounded-full text-ink inset-ring inset-ring-line active:bg-fill"
             onClick={() => step(1)}
             aria-label="다음 매장"
           >
-            <ChevronRightIcon size={18} strokeWidth={2.2} />
+            <ChevronRightIcon size={20} />
           </button>
         </div>
       )}
@@ -452,61 +471,69 @@ function StoreCard({
 
   return (
     <article
-      className={styles.card}
+      className="flex shrink-0 grow-0 basis-full snap-center flex-col rounded-lg border border-line bg-surface p-5 opacity-55 shadow-card transition-opacity duration-(--dur-base) ease-out data-[active=true]:opacity-100"
       data-slide={index}
       data-active={isActive}
       aria-roledescription="슬라이드"
       aria-label={`${index + 1} / ${total} ${store.name}`}
     >
-      <div className={styles.cardHead}>
-        <span className={styles.cardTag}>{businessTypeLabel(store.businessType)}</span>
-        <h3 className={styles.cardName}>{store.name}</h3>
+      <div className="flex items-center gap-2">
+        <span className="inline-flex shrink-0 items-center rounded-badge bg-fill px-1.5 py-1 text-micro font-medium text-brand-ink">
+          {businessTypeLabel(store.businessType)}
+        </span>
+        <h3 className="min-w-0 flex-auto truncate text-section font-semibold text-ink">
+          {store.name}
+        </h3>
       </div>
-      <p className={styles.cardMeta}>{meta}</p>
+      <p className="mt-2 truncate text-caption text-ink-2">{meta}</p>
 
-      <div className={styles.cardScore}>
+      <div className="mt-5 flex min-h-11 items-baseline gap-1">
         {scored ? (
           <>
-            <span className={`${styles.cardScoreValue} num`}>
+            <span className={`text-num-lg font-bold text-ink tabular-nums num`}>
               {formatScore(dashboard?.operationScore)}
             </span>
-            <span className={styles.cardScoreUnit}>점</span>
+            <span className="text-body font-semibold text-ink-2">점</span>
             <span
-              className={styles.cardGradePill}
+              className="inline-flex items-center self-center rounded-badge px-1.5 py-1 text-micro font-medium"
               style={{ background: grade.bg, color: grade.color }}
             >
               {grade.label}
             </span>
           </>
         ) : (
-          <span className={styles.cardScoreEmpty}>데이터를 올리면 점수가 나와요</span>
+          <span className="self-center text-body-sm font-semibold text-ink-2">
+            데이터를 올리면 점수가 나와요
+          </span>
         )}
       </div>
 
       {/* 점수 밑에 핵심 지표 둘. 카드만 보고도 매장 상태가 감이 오게 한다. */}
-      <dl className={styles.cardStats}>
-        <div className={styles.cardStat}>
-          <dt className={styles.cardStatLabel}>
-            <UserIcon size={13} strokeWidth={2} />
+      <dl className="mt-4 grid grid-cols-2 gap-2 border-t border-line-alt pt-4">
+        <div className="min-w-0">
+          <dt className="flex items-center gap-1 text-micro font-medium text-ink-2">
+            <UserIcon size={16} />
             방문객
           </dt>
-          <dd className={`${styles.cardStatValue} num`}>
+          <dd className={`mt-0.5 truncate text-body font-semibold text-ink num`}>
             {visitors != null ? `${formatNumber(visitors)}명` : '—'}
           </dd>
         </div>
-        <div className={styles.cardStat}>
-          <dt className={styles.cardStatLabel}>
-            <TrendIcon size={13} strokeWidth={2} />
+        <div className="min-w-0">
+          <dt className="flex items-center gap-1 text-micro font-medium text-ink-2">
+            <TrendIcon size={16} />
             매출
           </dt>
-          <dd className={`${styles.cardStatValue} num`}>{formatCurrency(sales)}</dd>
+          <dd className={`mt-0.5 truncate text-body font-semibold text-ink num`}>
+            {formatCurrency(sales)}
+          </dd>
         </div>
       </dl>
 
-      <div className={styles.cardActions}>
+      <div className="mt-5 grid grid-cols-2 gap-2">
         <button
           type="button"
-          className={styles.cardAction}
+          className="flex min-h-10 items-center justify-center gap-1 rounded-btn px-5 py-2.25 text-body font-semibold data-[variant=brand]:bg-brand data-[variant=brand]:text-on-brand data-[variant=brand]:active:bg-brand-strong data-[variant=quiet]:bg-fill data-[variant=quiet]:font-medium data-[variant=quiet]:text-ink-2 data-[variant=quiet]:active:bg-line-strong"
           data-variant="brand"
           onClick={() => open(PATHS.dashboardOf(store.storeId))}
         >
@@ -514,7 +541,7 @@ function StoreCard({
         </button>
         <button
           type="button"
-          className={styles.cardAction}
+          className="flex min-h-10 items-center justify-center gap-1 rounded-btn px-5 py-2.25 text-body font-semibold data-[variant=brand]:bg-brand data-[variant=brand]:text-on-brand data-[variant=brand]:active:bg-brand-strong data-[variant=quiet]:bg-fill data-[variant=quiet]:font-medium data-[variant=quiet]:text-ink-2 data-[variant=quiet]:active:bg-line-strong"
           data-variant="quiet"
           onClick={() => open(PATHS.storeDetail(store.storeId))}
         >

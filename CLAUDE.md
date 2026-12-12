@@ -31,8 +31,9 @@ node scripts/build-logo-assets.mjs   # 로고·PWA 아이콘 재생성 (macOS)
 | 클라이언트 상태 | zustand + persist — 인증 세션과 선택 매장만 |
 | HTTP | axios — 인터셉터로 Bearer 자동 부착, 401 처리 |
 | PWA | vite-plugin-pwa (`registerType: 'autoUpdate'`) |
-| 스타일 | CSS Modules + CSS 변수 토큰 (Tailwind 없음) |
+| 스타일 | **Tailwind CSS v4** (`@tailwindcss/vite`) + CSS 변수 토큰. CSS Modules 는 쓰지 않는다 (아래 "스타일 작성") |
 | 아이콘 | 자체 인라인 SVG (`src/components/icons`) |
+| 서체 | Pretendard Variable (`pretendard` 패키지의 dynamic-subset, `main.tsx` 에서 import). woff2 조각은 precache 하지 않고 서비스워커가 CacheFirst 로 보관 |
 | 차트 라이브러리 | 없음. 게이지는 직접 만든 SVG |
 
 ---
@@ -160,10 +161,9 @@ axios 는 2xx 를 성공으로 보므로 문제없지만, 상태 코드를 직�
 
 그래서 `RecordedAtField` 는 datetime-local 한 칸이 아니라 **날짜 + 시(0~23) 두 칸**이다 —
 datetime-local 은 `step` 을 줘도 브라우저마다 분 칸을 그대로 보여준다.
-행 위에 투명한 native `input`/`select` 를 덮어 어디를 눌러도 OS 피커가 열리고,
-값 표시는 직접 그린다. 누른 행은 `.whenRow:focus-within` 으로 **배경만 흰색**이 된다
-(`TextField` 포커스와 같은 언어). **테두리 링을 쓰지 않는다** —
-카드가 `overflow: hidden` 이라 첫·마지막 행의 네모난 링이 둥근 모서리에 잘려 보인다.
+모양은 Figma `Upload/Recorded At Field` 대로 **WDS Select 두 개를 나란히**(달력 · 시계 아이콘) 둔다.
+각 칸 위에 투명한 native `input`/`select` 를 덮어 어디를 눌러도 OS 피커가 열리고,
+값 표시는 직접 그린다. 포커스는 `TextField` 와 같이 테두리가 `--ink` 로 진해진다.
 
 값은 파일을 고르면 `file.lastModified` 로 프리필하되 **사용자가 고칠 수 있게 둔다** —
 복사·편집된 파일은 수정 시각이 촬영 시각과 다르다.
@@ -251,21 +251,23 @@ datetime-local 은 `step` 을 줘도 브라우저마다 분 칸을 그대로 보
 | 토큰 | 값 | 용도 | 흰 배경 대비 |
 |---|---|---|---|
 | `--brand` | `#FDBC03` | 헤더, 히어로 카드, 게이지 아크, 선택된 칩 | — |
-| `--brand-wash` / `--brand-dim` | `#FFF8E6` / `#FFE9AE` | 아이콘 타일 / 뱃지 배경 | — |
-| `--brand-ink` | `#7A5600` | 옐로우 계열 배경 위 텍스트 | — |
-| `--ink` | `#191F28` | 제목, 기본 버튼 배경 | 16.6:1 AAA |
-| `--ink-2` | `#4E5968` | 본문 보조 | 7.1:1 AAA |
-| `--ink-3` | `#6B7684` | 캡션 | 4.6:1 AA |
-| `--ink-4` | `#8B95A1` | 보조·비활성 | 3.0:1 (큰 글씨 전용) |
-| `--ink-5` | `#B0B8C1` | 플레이스홀더 (장식용, **본문 금지**) | 2.0:1 |
-| `--bg` / `--bg-sunken` | `#FFFFFF` / `#F2F4F6` | 카드 / 섹션 구분·입력 필드 | — |
-| `--line` / `--line-strong` | `#E5E8EB` / `#D1D6DB` | 구분선 / 강한 테두리 | — |
+| `--brand-wash` / `--brand-dim` | `#FFF8E6` / `#FFE9AE` | 아이콘 타일·고지 박스 / 기관 타일 | — |
+| `--brand-ink` | `#654600` | 옐로우 계열 배경 위 텍스트 (Brand/Ink) | — |
+| `--ink` | `#171719` | 제목, 기본 버튼 배경 (WDS Label/Normal) | AAA |
+| `--ink-2` / `--ink-3` | `rgba(46,47,51,.88)` | 본문 보조·캡션 (Label/Neutral) | ≈ 8:1 |
+| `--ink-4` | `rgba(55,56,60,.61)` | 비활성·탭 라벨 (Label/Alternative) | ≈ 3.7:1 (큰 글씨 전용) |
+| `--ink-5` | `rgba(55,56,60,.28)` | 플레이스홀더 (Label/Assistive, **본문 금지**) | — |
+| `--bg` / `--bg-alt` | `#FFFFFF` / `#F7F7F8` | 카드 / 업로드·지표 영역 바탕 (Background/Alternative) | — |
+| `--fill` / `--fill-alt` | `rgba(112,115,124,.08 / .05)` | 뱃지·보조 버튼 / 선택된 파일 필드 (Fill) | — |
+| `--line` / `--line-strong` / `--line-alt` | `rgba(112,115,124,.16 / .22 / .08)` | 카드·입력 테두리 / 구분선 / 행 구분선 | — |
 
-잉크 램프는 **toss.im 에서 실측한 뉴트럴 계단**을 채택한 것이다
-(추출 도구로 뽑은 뒤 검수해 고른 값. 원본 덤프는 타사 디자인 자산이라 저장소에 두지 않았다).
-`--ink-3` 는 예전 `#8B919C`(3.17:1, AA 미달)를 대체한 값이므로 되돌리지 말 것.
+뉴트럴은 **WDS(원티드 디자인 시스템) 시맨틱 색**을 그대로 쓴다. 기준은 Figma 의 WDS 변수다.
+**정보를 담은 글자는 Label/Neutral(`--ink-2`) 이상**을 쓴다. `--ink-3` 는 이 규칙 때문에
+`--ink-2` 와 같은 값이다 (이름은 호출부 호환을 위해 남겨 둠). Alternative(`--ink-4`) 는 비활성·탭 라벨처럼
+읽지 않아도 되는 글자에만 쓴다.
 
-CSS 에 색을 하드코딩하지 않는다. 전부 `tokens.css` 의 변수를 쓴다
+색을 하드코딩하지 않는다. 전부 `tokens.css` 의 변수이고, Tailwind 색 이름(`bg-brand`, `text-ink-2`,
+`border-line` …)으로 연결돼 있다. 기본 팔레트(`bg-gray-100` 등)는 꺼 두었다
 (반투명 잉크·트랙 색까지 토큰으로 있다).
 
 ### 컬러 버튼 위 텍스트는 흰색이 아니라 다크다
@@ -276,7 +278,7 @@ CSS 에 색을 하드코딩하지 않는다. 전부 `tokens.css` 의 변수를 �
 | 조합 | 대비 |
 |---|---|
 | 흰 글씨 on `#FDBC03` | **1.70:1** 실패 |
-| `--on-brand` (`#191F28`) on `#FDBC03` | **8.92:1** AAA |
+| `--on-brand` (`#171719`) on `#FDBC03` | **9.1:1** AAA |
 
 참고로 추출 리포트는 토스 자신의 버튼(`#F9FAFB` on `#3182F6`)도 3.55:1 FAIL 로 잡았다.
 
@@ -291,22 +293,41 @@ CSS 에 색을 하드코딩하지 않는다. 전부 `tokens.css` 의 변수를 �
 
 | 규칙 | 내용 |
 |---|---|
-| 글자 크기 | `--fs-*` **7단계 + 숫자 3단계**가 전부. CSS 에 px 을 직접 쓰지 않는다 |
-| 줄 높이 | `--lh-*` 6단계. 예외는 게이지 숫자의 `line-height: 1` 하나뿐 |
-| 간격 | `--sp-1`~`--sp-9` (**4px 그리드**). 3px 이하만 선·미세조정용으로 허용 |
-| 높이 | `--control-*`, `--row-h`, `--topbar-h` 등 전부 4의 배수 |
-| 색 | 전부 토큰. 반투명 잉크·트랙까지 토큰이 있다 |
+| 글자 크기 | `text-hero` / `display` / `title` / `headline` / `section` / `body-lg` / `body` / `body-sm` / `caption` / `micro` (**WDS 타입 스케일** 32 / 24 / 20 / 18 / 17 / 16 / 15 / 14 / 13 / 12) + 숫자 `text-num-*` 4단계가 전부. `text-[15px]` 같은 임의 값을 쓰지 않는다 |
+| 줄 높이·자간 | `text-*` 유틸이 **WDS 줄높이·자간을 함께** 건다. 여러 줄 문단만 `leading-reading` 을 덧붙인다 |
+| 간격 | Tailwind 기본 스케일 (`1` = 0.25rem = **4px 그리드**). `0.5`(2px)·`px`(1px) 는 선·미세조정용. WDS 컴포넌트 내부 여백(뱃지 `py-1.25`·`px-1.5`, 버튼 `py-2.25`·`py-1.75`, 칩 `px-3.5`)은 `components/ui` 안에서만 쓴다 |
+| 화면 레이아웃 값 | `px-(--gutter)`, `pt-(--page-top)`, `py-(--section-y)` 처럼 토큰을 괄호로 참조한다 |
+| 길이 단위 | 토큰은 전부 rem. 클래스 안에 `[12px]` 같은 px 임의 값을 쓰지 않는다 |
+| 색 | 전부 토큰 (위 표). 반투명 잉크는 `bg-(--ink-alpha-6)` 처럼 변수로 |
 
 검사 방법:
 
 ```bash
-# 하드코딩 font-size / line-height 가 남아 있는지
-find src -name '*.css' ! -name tokens.css -print0 | xargs -0 grep -n 'font-size: [0-9]'
+# 클래스 안의 px 임의 값 (max(0px, …) 같은 0 은 괜찮다)
+grep -rnoE "\[[^]]*[1-9][0-9]*px[^]]*\]" src --include='*.tsx'
 
-# 간격 속성의 4px 그리드 이탈
-find src -name '*.css' ! -name tokens.css -print0 | xargs -0 grep -hE '^\s*(padding|margin|gap)[^:]*:' \
-  | grep -oE '\b[0-9]+px' | grep -oE '^[0-9]+' | sort -nu | awk '$1 % 4 != 0 && $1 > 3'
+# 4px 그리드 밖 간격 (WDS 내부 여백 1.25 · 1.5 · 1.75 · 2.25 · 3.5 는 components/ui 에서만)
+grep -rhoE "\b-?(p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap)-[0-9]+\.[0-9]+\b" src --include='*.tsx' | sort | uniq -c
 ```
+
+### 스타일 작성 (Tailwind v4)
+
+설정 파일(`tailwind.config.*`)은 없다. **`src/styles/global.css` 의 `@theme` 이 전부다.**
+
+| 위치 | 하는 일 |
+|---|---|
+| `tokens.css` | 값의 원본 (`--brand`, `--fs-body`, `--sp-*`, `--gutter` …). Figma 변수와 1:1 |
+| `global.css` `@theme inline` | 토큰을 Tailwind 이름에 연결 (`--color-brand: var(--brand)`). 기본 팔레트·글자 크기·반경은 `initial` 로 지웠다 |
+| `global.css` `@theme static` | 이름이 Tailwind 와 겹치는 값(`--font-sans`, `--shadow-*`, `--ease-out`)과 키프레임·`animate-*` |
+| `global.css` `@layer base` | preflight 위에 앱 고유 규칙 (standalone 상태바 배경, 포커스 링, 길게 누르기 방지). **레이어 밖에 두면 유틸리티를 이겨 버린다** |
+
+- 브레이크포인트는 `frame:`(480px) 하나뿐이다. 앱 프레임이 가운데로 묶이는 기준.
+- 조건부 클래스는 `cn()`(`src/lib/cn.ts`) 으로 잇는다.
+- **같은 속성의 클래스를 두 개 붙이지 않는다.** `w-full` 과 `w-1/3` 이 함께 있으면 어느 쪽이 이길지는
+  CSS 안의 순서가 정하고 작성 순서는 상관없다. 컴포넌트가 기본값을 두고 호출부 `className` 으로 덮게
+  만들면 덮어지지 않는다 — 실제로 스켈레톤 막대 폭이 전부 100% 로 나왔다. 변형은 prop 으로 받아 분기한다.
+- 상태 스타일은 `aria-pressed:` · `aria-[current=page]:` · `data-[active=true]:` · `enabled:active:` 같은 변형으로 쓴다.
+- 클래스가 길면 컴포넌트 위에 상수(`const CHIP = '...'`)로 빼고 이유를 주석으로 남긴다.
 
 ### 아이콘은 lucide-react 를 쓴다
 
@@ -457,7 +478,7 @@ idx:   0     1    2    3    4
 2. **`gap` 대신 타일마다 `margin-right` 를 준다.**
    flex `gap` 은 마지막 타일 뒤에 안 붙어서 한 벌(588px)과 전체의 절반(582px)이
    **6px 어긋나 한 바퀴마다 튄다.** margin 을 쓰면 모든 타일이 똑같이 84px 를 차지해 정확히 맞는다.
-   같은 이유로 **애니메이션되는 `.tileRow` 에 padding 을 주면 안 된다** (`-50%` 기준 폭이 달라진다).
+   같은 이유로 **애니메이션되는 타일 줄(`animate-marquee`)에 padding 을 주면 안 된다** (`-50%` 기준 폭이 달라진다).
 
 손을 올리면(`:hover`/`:active`) 멈춰서 읽을 수 있고,
 `prefers-reduced-motion` 이면 흐르지 않고 직접 스크롤하게 둔다.
@@ -497,6 +518,27 @@ idx:   0     1    2    3    4
 | `CAUTION` | `#F26B21` 오렌지 | 주의 |
 | `RISK` | `#D93025` 레드 | 위험 |
 | 그 외 / 없음 | `#8B9096` 그레이 | 원문 그대로 (라벨 없으면 "측정 전") |
+
+### WDS 컴포넌트 매핑 (Figma 가 기준)
+
+Figma 파일 `DkwOvA9L0zI6McXN2ulIBS` 의 Components 페이지 "README · WDS 매핑" 을 따른다.
+WDS 가 있는 자리는 WDS 스펙대로, 없는 자리(탑바·탭바·게이지·매장 카드·프로모·지표 카드·업로드 단계·시트)는 로컬 컴포넌트다.
+
+| 코드 | WDS | 요점 |
+|---|---|---|
+| `Button` primary | Solid/Primary, 채움만 `--ink` | Large 48 · r12 · 16/600, Medium 40 · r10 · 15/600 |
+| `Button` brand / secondary / tonal | 브랜드 채움 / Outlined·Assistive / Solid·Assistive | 보조 버튼은 weight 500 |
+| `TextField` | Textfield | 흰 바탕 + `--line` 테두리 + Xsmall 그림자, 오류는 negative 28% 테두리 + 채운 느낌표 |
+| `ChipSelect` | Chip | 40 · r10 · 15/500, 선택은 브랜드 채움 |
+| `Badge` | Content Badge | **배경은 톤과 관계없이 `--fill`**, 글자색만 톤을 따른다. md = Small, lg = Medium |
+| `NoticeBox` | (로컬) Feedback/Notice Box | brand = 리포트 고지, neutral = 가이드 고지, danger = 서버 오류, warning = 미리보기 불가·제외된 행 |
+| `RecordedAtField` | Select × 2 | 위 "recordedAt" 참고 |
+| `ListRow` | List Cell | 아이콘 24 (타일 없음), 제목 16 Regular |
+| `PageFooter` | Action Area | 패딩 20, 위 테두리 없음 |
+
+화면 안의 인라인 오류·경고 문단은 직접 그리지 말고 `NoticeBox` 를 쓴다.
+
+**비밀번호 보기 버튼은 Figma 에 없지만 남겨 두었다** — 빼면 기능이 줄어든다.
 
 ### 금지 사항
 
@@ -548,9 +590,9 @@ AI 생성물 특유의 인상을 피한다.
 | 요소 | 쓰는 화면 |
 |---|---|
 | `TopBar` | 대부분 (상세·대시보드·리포트·가이드·내 정보 등 9개) |
-| `StoreListPage .topRow` | 메인 |
-| `AuthForm .brandBar` | 로그인 |
-| `SplashPage .page` | 스플래시 |
+| `StoreListPage` 의 이름 줄 | 메인 |
+| `LoginPage` / `SignupPage` 의 로고 줄 | 로그인 |
+| `SplashPage` 최상단 | 스플래시 |
 
 높이는 `calc(var(--topbar-h) + var(--safe-top))` 로 잡아야 노치 아래로 실제 56px 이 남는다.
 **TopBar 없는 화면을 새로 만들면 여기에 추가할 것.** 안 하면 콘텐츠가 노치에 가린다.
@@ -590,8 +632,8 @@ AI 생성물 특유의 인상을 피한다.
 `mix-blend-mode: multiply` 를 쓰면 안 된다 — 노란색끼리 곱해져 `#FA8B00` 주황으로 어두워진다.
 같은 이유로 옐로우 헤더 위의 `Wordmark` 는 `variant="bare"` 를 쓴다.
 
-**타이밍은 TSX 의 상수 두 개가 유일한 기준**이고, CSS 는 `--splash-hold` / `--splash-fade`
-변수로 그 값을 받는다. 시간을 바꿀 때 CSS 를 따로 고치지 않는다.
+**타이밍은 TSX 의 상수 두 개가 유일한 기준**이고, 클래스는 `--splash-hold` / `--splash-fade`
+변수로 그 값을 받는다 (`animate-[fade-out_var(--splash-fade)_…]`). 시간을 바꿀 때 클래스를 따로 고치지 않는다.
 
 | 상수 | 값 | 의미 |
 |---|---|---|
@@ -611,9 +653,9 @@ AI 생성물 특유의 인상을 피한다.
 body 배경을 직접 만지는 코드는 **반드시 `isStandalone()` 으로 감쌀 것.**
 브라우저에서 인라인 스타일로 덮으면 480px 이상에서 프레임 바깥 회색(`--bg-outside`)이 사라진다.
 
-페이드 아웃에서 **`.page` 를 `scale` 하면 안 된다.** 노란 배경이 448px 앱 프레임 밖으로
+페이드 아웃에서 **화면 최상단 요소를 `scale` 하면 안 된다.** 노란 배경이 448px 앱 프레임 밖으로
 삐져나온다 (프레임은 내용을 잘라내지 않는다). 배경은 투명도만 바꾸고,
-확대는 안쪽 `.stack` 에만 주어 `.page` 의 `overflow: hidden` 이 가두게 한다.
+확대(`recede`)는 안쪽 로고 묶음에만 주어 바깥의 `overflow-hidden` 이 가두게 한다.
 
 `prefers-reduced-motion` 이면 기다리지 않고 즉시 넘어간다.
 
@@ -629,8 +671,9 @@ body 배경을 직접 만지는 코드는 **반드시 `isStandalone()` 으로 �
   대신 **등급 pill 을 게이지 안, 점수 바로 아래**에 둔다. 아크가 브랜드색이면
   화면에서 가장 큰 시각 요소가 아무 정보도 나르지 않게 되는데, 등급을 점수와
   같은 시선 안에 넣어 한 번에 읽히게 하는 것으로 보완한 것이다. 밖으로 빼지 말 것.
+- 숫자는 Figma 대로 대시보드 40(WDS Display 2), 리포트 축소판 36(Display 3).
 - 게이지 안 텍스트 블록(캡션+점수+pill)은 링 안쪽에 **캡션 위 여유가 5px 밖에 없다.**
-  캡션 크기나 위 여백을 키우면 링을 침범한다. `top: 56%` 를 포함해 이 값들을 바꿀 땐 다시 계산할 것.
+  캡션 크기나 위 여백을 키우면 링을 침범한다. `top-[56%]` 를 포함해 이 값들을 바꿀 땐 다시 계산할 것.
 - 아크와 가운데 숫자가 **하나의 애니메이션 값**(`useAnimatedNumber`)을 공유한다.
   CSS transition 을 각각 걸면 미세한 타이밍 차이로 어긋난다.
 - 0/100 눈금 라벨은 밴드 바깥(반경 112)에 둔다.

@@ -13,8 +13,11 @@ import {
   AlertCircle,
   ArrowLeftRight,
   BarChart3,
+  Calendar,
   Building2,
   Check,
+  Clock,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CreditCard,
@@ -71,6 +74,9 @@ export const ChartIcon = adapt(BarChart3)
 export const UserIcon = adapt(User)
 export const ChevronRightIcon = adapt(ChevronRight)
 export const ChevronLeftIcon = adapt(ChevronLeft)
+export const ChevronDownIcon = adapt(ChevronDown)
+export const CalendarIcon = adapt(Calendar)
+export const ClockIcon = adapt(Clock)
 export const PlusIcon = adapt(Plus)
 export const VideoIcon = adapt(Video)
 export const TableIcon = adapt(FileSpreadsheet)
@@ -96,3 +102,24 @@ export const CardIcon = adapt(CreditCard)
 export const GuaranteeIcon = adapt(ShieldCheck)
 export const RatingIcon = adapt(Gauge)
 export const FundIcon = adapt(Wallet)
+
+/**
+ * WDS circleExclamationFill — 입력 오류 표시. lucide 에 채운 원형이 없어 직접 그린다.
+ * 색은 currentColor 를 따른다.
+ */
+export function AlertFilledIcon({ size = 24, className }: Omit<IconProps, 'strokeWidth'>) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="12" cy="12" r="10" fill="currentColor" />
+      <rect x="11" y="6.5" width="2" height="7.5" rx="1" fill="#fff" />
+      <circle cx="12" cy="17" r="1.25" fill="#fff" />
+    </svg>
+  )
+}

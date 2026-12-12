@@ -13,7 +13,6 @@ import { useMe } from '@/hooks/queries'
 import { roleLabel } from '@/lib/format'
 import { PATHS } from '@/routes/paths'
 import { useAuthStore } from '@/store/authStore'
-import styles from './MyPage.module.css'
 
 const PROVIDER_LABELS: Record<AuthProvider, string> = {
   LOCAL: '이메일',
@@ -58,60 +57,69 @@ export function MyPage() {
 
         {me && (
           <>
-            <div className={styles.header}>
-              <div className={styles.profile}>
-                <span className={styles.avatar} aria-hidden="true">
+            <div className="px-(--gutter) pb-6">
+              <div className="flex items-center gap-4">
+                <span
+                  className="grid size-15 shrink-0 place-items-center rounded-lg bg-brand text-display font-bold text-on-brand"
+                  aria-hidden="true"
+                >
                   {me.name?.trim().charAt(0) || '?'}
                 </span>
-                <div className={styles.profileBody}>
-                  <p className={styles.name}>{me.name}</p>
-                  <p className={styles.email}>{me.email}</p>
+                <div className="min-w-0">
+                  <p className="truncate text-title font-semibold text-ink">{me.name}</p>
+                  <p className="mt-1 truncate text-body-sm text-ink-2">{me.email}</p>
                 </div>
               </div>
             </div>
 
-            <p className={styles.sectionLabel}>계정 정보</p>
-            <div className={styles.infoTable}>
-              <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>권한</span>
-                <span className={styles.infoValue}>{roleLabel(me.role)}</span>
+            <p className="px-(--gutter) pb-3 text-caption font-semibold text-ink-2">계정 정보</p>
+            <div className="mx-(--gutter) overflow-hidden rounded-lg border border-line">
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-body-sm not-first:border-t not-first:border-line-alt">
+                <span className="shrink-0 text-ink-2">권한</span>
+                <span className="text-right font-semibold break-all text-ink">
+                  {roleLabel(me.role)}
+                </span>
               </div>
-              <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>로그인 방식</span>
-                <span className={styles.infoValue}>
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-body-sm not-first:border-t not-first:border-line-alt">
+                <span className="shrink-0 text-ink-2">로그인 방식</span>
+                <span className="text-right font-semibold break-all text-ink">
                   {PROVIDER_LABELS[me.provider] ?? me.provider}
                 </span>
               </div>
-              <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>계정 상태</span>
-                <span className={styles.infoValue}>
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-body-sm not-first:border-t not-first:border-line-alt">
+                <span className="shrink-0 text-ink-2">계정 상태</span>
+                <span className="text-right font-semibold break-all text-ink">
                   {status ? <Badge tone={status.tone}>{status.label}</Badge> : me.status}
                 </span>
               </div>
-              <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>회원 번호</span>
-                <span className={`${styles.infoValue} num`}>{me.userId}</span>
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-body-sm not-first:border-t not-first:border-line-alt">
+                <span className="shrink-0 text-ink-2">회원 번호</span>
+                <span className={`text-right font-semibold break-all text-ink num`}>
+                  {me.userId}
+                </span>
               </div>
             </div>
 
             {/* 메인의 소개 카드를 닫아도 사용 방법에 다시 들어올 수 있어야 한다. */}
-            <nav className={styles.links}>
+            <nav className="px-(--gutter) py-5">
               <ListRow
-                icon={<InfoIcon size={19} strokeWidth={1.8} />}
+                icon={<InfoIcon size={24} />}
                 title="사용 방법"
                 description="점수를 만드는 방법과 쓰이는 곳"
                 to={PATHS.guide}
               />
             </nav>
 
-            <div className={styles.actions}>
-              <Button variant="secondary" size="md" onClick={handleLogout}>
-                <LogoutIcon size={18} strokeWidth={1.9} />
+            <div className="border-t border-line px-(--gutter) pt-8">
+              <Button variant="secondary" onClick={handleLogout}>
+                <LogoutIcon size={20} />
                 로그아웃
               </Button>
             </div>
 
-            <p className={styles.appMeta}>FinSight · 매장 운영 분석 서비스</p>
+            <p className="px-(--gutter) pt-6 text-center text-caption text-ink-2">
+              FinSight · 매장 운영 분석 서비스
+            </p>
           </>
         )}
       </PageBody>

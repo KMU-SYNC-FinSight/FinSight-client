@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRightIcon } from '@/components/icons'
-import styles from './Surface.module.css'
+import { cn } from '@/lib/cn'
 
 /*
  * 화면 구획 컴포넌트.
@@ -9,6 +9,11 @@ import styles from './Surface.module.css'
  * 예전에 Card / Section 도 있었는데 각 화면이 자기 CSS 모듈로 구획을 짜면서
  * 한 번도 쓰이지 않았다. 죽은 코드라 걷어냈다. 필요해지면 그때 다시 만든다.
  */
+
+/* 리스트 행. 연달아 놓이면 사이에 행 구분선이 생긴다. */
+const ROW =
+  'list-row flex min-h-16 w-full items-center gap-3 py-4 text-left text-ink [.list-row+&]:border-t [.list-row+&]:border-line-alt'
+const ROW_PRESSABLE = 'active:bg-fill-alt'
 
 interface ListRowProps {
   title: ReactNode
@@ -34,17 +39,20 @@ export function ListRow({
 }: ListRowProps) {
   const content = (
     <>
-      {icon && <span className={styles.rowIcon}>{icon}</span>}
-      <span className={styles.rowBody}>
-        <span className={styles.rowTitle}>{title}</span>
-        {description && <span className={styles.rowDesc}>{description}</span>}
+      {/* WDS List Cell 의 Leading Icon — 타일 없이 아이콘만 */}
+      {icon && <span className="grid shrink-0 place-items-center text-brand-ink">{icon}</span>}
+      <span className="block min-w-0 flex-auto">
+        <span className="block text-body-lg font-normal">{title}</span>
+        {description && (
+          <span className="mt-0.5 block truncate text-caption text-ink-3">{description}</span>
+        )}
       </span>
       {value !== undefined ? (
-        <span className={styles.rowValue}>{value}</span>
+        <span className="shrink-0 text-body font-semibold text-ink">{value}</span>
       ) : (
         (to || onClick) && (
-          <span className={styles.rowChevron}>
-            <ChevronRightIcon size={18} strokeWidth={1.9} />
+          <span className="grid shrink-0 place-items-center text-ink-4">
+            <ChevronRightIcon size={20} />
           </span>
         )
       )}
@@ -53,7 +61,7 @@ export function ListRow({
 
   if (to) {
     return (
-      <Link to={to} className={styles.row} data-inset={inset}>
+      <Link to={to} className={cn(ROW, ROW_PRESSABLE, inset && 'px-4')}>
         {content}
       </Link>
     )
@@ -61,15 +69,11 @@ export function ListRow({
 
   if (onClick) {
     return (
-      <button type="button" className={styles.row} data-inset={inset} onClick={onClick}>
+      <button type="button" className={cn(ROW, ROW_PRESSABLE, inset && 'px-4')} onClick={onClick}>
         {content}
       </button>
     )
   }
 
-  return (
-    <div className={styles.row} data-inset={inset}>
-      {content}
-    </div>
-  )
+  return <div className={cn(ROW, inset && 'px-4')}>{content}</div>
 }

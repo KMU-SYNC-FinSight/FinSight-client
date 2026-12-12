@@ -1,8 +1,6 @@
-import styles from './Wordmark.module.css'
+import { cn } from '@/lib/cn'
 
 interface WordmarkProps {
-  /** 로고 마크 한 변의 크기(px). 텍스트 크기는 여기에 비례한다. */
-  size?: number
   /** 마크만 보여줄지 */
   markOnly?: boolean
   /**
@@ -15,22 +13,18 @@ interface WordmarkProps {
   variant?: 'tile' | 'bare'
 }
 
-export function Wordmark({ size = 28, markOnly = false, variant = 'tile' }: WordmarkProps) {
+/** 로고 마크(28) + "FinSight" 글자(18). 크기는 한 가지만 쓴다. */
+export function Wordmark({ markOnly = false, variant = 'tile' }: WordmarkProps) {
   return (
-    <span className={styles.wrap} style={{ gap: size * 0.28 }}>
+    <span className="inline-flex items-center gap-2">
       <img
-        className={styles.mark}
+        className={cn('block size-7 shrink-0', variant === 'tile' && 'rounded-sm')}
         src="/logo.png"
         alt=""
-        width={size}
-        height={size}
-        style={{ borderRadius: variant === 'tile' ? size * 0.26 : 0 }}
+        width={28}
+        height={28}
       />
-      {!markOnly && (
-        <span className={styles.text} style={{ fontSize: size * 0.66 }}>
-          FinSight
-        </span>
-      )}
+      {!markOnly && <span className="text-headline font-semibold text-ink">FinSight</span>}
       <span className="sr-only">FinSight</span>
     </span>
   )

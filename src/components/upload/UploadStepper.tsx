@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { ProcessingStatus } from '@/api/types'
 import { AlertIcon, CheckIcon } from '@/components/icons'
-import styles from './UploadStepper.module.css'
+import { cn } from '@/lib/cn'
 
 type StepState = 'pending' | 'active' | 'done' | 'failed' | 'stalled'
 
@@ -11,6 +11,20 @@ const STEPS = [
   { status: 'PROCESSING' as const, label: '데이터 분석', desc: '데이터를 분석하고 있어요' },
   { status: 'COMPLETED' as const, label: '분석 완료', desc: '대시보드에서 결과를 확인해 보세요' },
 ]
+
+const DOT: Record<StepState, string> = {
+  pending: 'bg-surface text-ink-4 inset-ring-2 inset-ring-line',
+  active: 'bg-surface text-info inset-ring-2 inset-ring-info', // 지금 진행 중인 단계
+  done: 'bg-positive text-on-ink', // 완료한 단계
+  failed: 'bg-danger text-on-ink',
+  stalled: 'bg-surface text-warning inset-ring-2 inset-ring-warning',
+}
+
+const DESC_TONE = {
+  default: 'text-ink-2',
+  danger: 'text-danger-ink',
+  warning: 'text-warning-ink',
+} as const
 
 const STEP_INDEX: Record<string, number> = { UPLOADED: 0, PROCESSING: 1, COMPLETED: 2 }
 
@@ -64,7 +78,7 @@ export function UploadStepper({
   }
 
   return (
-    <ol className={styles.stepper}>
+    <ol className="flex flex-col">
       {STEPS.map((step, index) => {
         const state = stateOf(index)
         const isLast = index === STEPS.length - 1
@@ -83,29 +97,46 @@ export function UploadStepper({
         }
 
         return (
-          <li key={step.status} className={styles.step}>
-            <span className={styles.marker}>
-              <span className={styles.dot} data-state={state}>
-                {state === 'done' && <CheckIcon size={13} strokeWidth={2.8} />}
-                {state === 'active' && <span className={styles.pulse} aria-hidden="true" />}
-                {state === 'failed' && <AlertIcon size={13} strokeWidth={2.6} />}
-                {state === 'stalled' && <AlertIcon size={13} strokeWidth={2.6} />}
+          <li key={step.status} className="flex min-h-12 items-start gap-3">
+            {/* 마커 열: 원 + 아래로 이어지는 선 */}
+            <span className="relative flex w-6 shrink-0 flex-col items-center gap-0.5 self-stretch">
+              <span
+                className={cn(
+                  'grid size-6 shrink-0 place-items-center rounded-full transition-[background-color,color,box-shadow] duration-200 ease-out',
+                  DOT[state],
+                )}
+              >
+                {state === 'done' && <CheckIcon size={16} />}
+                {/* 진행 중 단계에 도는 링 */}
+                {state === 'active' && (
+                  <span
+                    className="size-2 animate-spin rounded-full border-2 border-current border-t-transparent"
+                    aria-hidden="true"
+                  />
+                )}
+                {state === 'failed' && <AlertIcon size={16} />}
+                {state === 'stalled' && <AlertIcon size={16} />}
               </span>
               {!isLast && (
                 <span
-                  className={styles.connector}
-                  data-state={state === 'done' ? 'done' : 'pending'}
+                  className={cn(
+                    'min-h-3 w-0.5 flex-auto',
+                    state === 'done' ? 'bg-positive' : 'bg-line',
+                  )}
                 />
               )}
             </span>
-            <span className={styles.body}>
-              <span className={styles.label} data-state={state}>
+            <span className="block min-w-0 flex-auto pt-px pb-4">
+              <span
+                className={cn(
+                  'block text-body-sm font-semibold transition-colors duration-200 ease-out',
+                  state === 'pending' ? 'text-ink-4' : 'text-ink',
+                )}
+              >
                 {step.label}
               </span>
               {desc && (
-                <span className={styles.desc} data-tone={tone}>
-                  {desc}
-                </span>
+                <span className={cn('mt-0.5 block text-caption', DESC_TONE[tone])}>{desc}</span>
               )}
             </span>
           </li>

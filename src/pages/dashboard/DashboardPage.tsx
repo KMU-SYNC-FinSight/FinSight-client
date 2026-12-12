@@ -31,7 +31,6 @@ import {
 } from '@/lib/format'
 import { buildSlides } from '@/lib/slides'
 import { PATHS } from '@/routes/paths'
-import styles from './DashboardPage.module.css'
 
 export function DashboardPage() {
   const navigate = useNavigate()
@@ -64,10 +63,10 @@ export function DashboardPage() {
         actions={
           <button
             type="button"
-            className={styles.storeSwitch}
+            className="flex h-8 items-center gap-0.5 rounded-sm bg-fill-alt px-2 text-body-sm font-medium text-ink-2 active:bg-fill"
             onClick={() => navigate(PATHS.stores)}
           >
-            <SwapIcon size={15} strokeWidth={2} />
+            <SwapIcon size={20} />
             매장 바꾸기
           </button>
         }
@@ -86,8 +85,12 @@ export function DashboardPage() {
 
         {data && (
           <>
-            <section className={styles.gaugeBlock}>
-              {data.storeName && <p className={styles.storeName}>{data.storeName}</p>}
+            <section className="mt-[calc(--spacing(5)-var(--page-top))] px-(--gutter) pb-8">
+              {data.storeName && (
+                <p className="mb-4 text-center text-title font-semibold text-ink">
+                  {data.storeName}
+                </p>
+              )}
               <ScoreGauge
                 score={data.operationScore}
                 grade={data.grade}
@@ -103,33 +106,33 @@ export function DashboardPage() {
               storeId={storeId}
             />
 
-            <div className={styles.metrics}>
-              <h2 className={styles.metricsTitle}>방문객과 매출</h2>
+            <div className="flex flex-col gap-4 border-t border-line bg-surface-alt px-(--gutter) py-(--section-y)">
+              <h2 className="text-section font-semibold text-ink">방문객과 매출</h2>
 
               <MetricCard
                 title="방문객"
-                icon={<UserIcon size={17} strokeWidth={1.9} />}
+                icon={<UserIcon size={20} />}
                 emptyNotice="매장 영상을 올리면 방문객 지표를 보여드려요"
                 metrics={visitorMetrics(data)}
               />
 
               <MetricCard
                 title="매출"
-                icon={<TableIcon size={17} strokeWidth={1.9} />}
+                icon={<TableIcon size={20} />}
                 emptyNotice="매출 파일을 올리면 매출 지표를 보여드려요"
                 metrics={salesMetrics(data)}
               />
             </div>
 
-            <nav className={styles.reportLink}>
+            <nav className="px-(--gutter) pt-2 pb-4">
               <ListRow
-                icon={<DocumentIcon size={19} strokeWidth={1.8} />}
+                icon={<DocumentIcon size={24} />}
                 title="금융기관용 리포트"
                 description="금융기관에 보여줄 점수와 근거"
                 to={PATHS.report(storeId)}
               />
               <ListRow
-                icon={<StoreIcon size={19} strokeWidth={1.8} />}
+                icon={<StoreIcon size={24} />}
                 title="데이터 올리기"
                 description="영상이나 매출 파일 추가"
                 to={PATHS.storeDetail(storeId)}
@@ -165,32 +168,39 @@ function ScoreExplanation({
   const realError = error !== null && !notReady
 
   return (
-    <section className={styles.carouselBlock}>
-      <div className={styles.carouselHead}>
-        <div className={styles.carouselTitleGroup}>
-          <h2 className={styles.carouselTitle}>이 점수는 이렇게 나왔어요</h2>
+    <section className="pb-8">
+      <div className="flex items-center justify-between gap-3 px-(--gutter) pb-3">
+        <div className="flex min-w-0 items-center gap-1">
+          <h2 className="text-section font-semibold text-ink">이 점수는 이렇게 나왔어요</h2>
           {/* 배점표는 상시 노출하지 않는다 — 필요할 때만 시트로 열어 본다 */}
           <button
             type="button"
-            className={styles.helpButton}
+            className="grid size-8 shrink-0 place-items-center rounded-full text-ink-4 active:bg-fill active:text-ink-2"
             onClick={() => setFormulaOpen(true)}
             aria-label="점수 계산 방법 보기"
           >
-            <HelpIcon size={18} strokeWidth={1.9} />
+            <HelpIcon size={20} />
           </button>
         </div>
         {!isPending && !error && slides.length > 1 && (
-          <span className={styles.carouselHint}>옆으로 넘겨 보세요</span>
+          <span className="shrink-0 text-caption text-ink-2">옆으로 넘겨 보세요</span>
         )}
       </div>
 
       <ScoreFormulaSheet open={formulaOpen} onClose={() => setFormulaOpen(false)} />
 
-      {isPending && <p className={styles.carouselFallback}>점수 설명을 불러오고 있어요</p>}
+      {isPending && (
+        <p className="mx-(--gutter) rounded-lg border border-line p-5 text-body-sm text-ink-2">
+          점수 설명을 불러오고 있어요
+        </p>
+      )}
 
       {!isPending && notReady && (
-        <p className={styles.carouselFallback}>
-          <Link to={PATHS.storeDetail(storeId)} className={styles.inlineLink}>
+        <p className="mx-(--gutter) rounded-lg border border-line p-5 text-body-sm text-ink-2">
+          <Link
+            to={PATHS.storeDetail(storeId)}
+            className="font-semibold text-ink underline underline-offset-3"
+          >
             영상이나 매출 파일을 올리면
           </Link>{' '}
           점수와 그 이유를 여기서 보여드려요
@@ -198,13 +208,13 @@ function ScoreExplanation({
       )}
 
       {!isPending && realError && (
-        <p className={styles.carouselFallback}>
+        <p className="mx-(--gutter) rounded-lg border border-line p-5 text-body-sm text-ink-2">
           점수 설명을 불러오지 못했어요. 지표는 아래에서 볼 수 있어요.
         </p>
       )}
 
       {!isPending && !error && slides.length === 0 && (
-        <p className={styles.carouselFallback}>
+        <p className="mx-(--gutter) rounded-lg border border-line p-5 text-body-sm text-ink-2">
           아직 점수의 근거가 없어요. 영상이나 매출 파일을 올리면 여기서 보여드려요.
         </p>
       )}
@@ -230,7 +240,7 @@ function visitorMetrics(data: DashboardResponse): Metric[] {
       value: congestionLabel(v?.congestionLevel),
       full: true,
       render: v?.congestionLevel ? (
-        <span style={{ display: 'block', marginTop: 6 }}>
+        <span className="mt-1.5 block">
           <Badge tone={congestionTone(v.congestionLevel)} size="lg">
             {congestionLabel(v.congestionLevel)}
           </Badge>

@@ -47,7 +47,7 @@ export function DashboardEntryPage() {
       <TopBar title="대시보드" bordered />
       <PageBody>
         <EmptyState
-          icon={<ChartIcon size={26} strokeWidth={1.8} />}
+          icon={<ChartIcon size={32} />}
           title={hasStores ? '어떤 매장을 볼까요?' : '먼저 매장을 등록해 주세요'}
           description={
             hasStores

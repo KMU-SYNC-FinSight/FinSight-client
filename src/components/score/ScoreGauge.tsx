@@ -2,7 +2,7 @@ import type { Grade, RiskLevel } from '@/api/types'
 import { Badge } from '@/components/ui/Badge'
 import { useAnimatedNumber } from '@/hooks/useAnimatedNumber'
 import { clampScore, gradeMeta, hasScore, riskMeta, SCORE_MAX } from '@/lib/grade'
-import styles from './ScoreGauge.module.css'
+import { cn } from '@/lib/cn'
 
 /* ── 계기판 형상 ──────────────────────────────────────────
  * 220° 스윕(위쪽 기준 -110° ~ +110°)의 반원 계기판.
@@ -74,9 +74,9 @@ export function ScoreGauge({
 
   return (
     <div>
-      <div className={styles.gauge} data-compact={compact}>
+      <div className={cn('relative mx-auto w-full', compact ? 'max-w-54' : 'max-w-75')}>
         <svg
-          className={styles.svg}
+          className="block h-auto w-full"
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
           role="img"
           aria-label={
@@ -87,7 +87,7 @@ export function ScoreGauge({
         >
           {/* 배경 트랙 */}
           <path
-            className={styles.track}
+            className="stroke-track"
             d={TRACK_PATH}
             fill="none"
             strokeWidth={STROKE}
@@ -97,7 +97,7 @@ export function ScoreGauge({
           {/* 채워지는 아크 — 브랜드색으로 통일. 등급은 아래 pill 이 구분한다. */}
           {scored && (
             <path
-              className={styles.progress}
+              className="stroke-brand"
               d={TRACK_PATH}
               fill="none"
               strokeWidth={STROKE}
@@ -109,7 +109,7 @@ export function ScoreGauge({
 
           {/* 양 끝 눈금 라벨 */}
           <text
-            className={styles.endLabel}
+            className="fill-ink-2 font-sans text-micro font-semibold"
             x={polar(LABEL_R, START_DEG).x}
             y={polar(LABEL_R, START_DEG).y}
             textAnchor="middle"
@@ -118,7 +118,7 @@ export function ScoreGauge({
             0
           </text>
           <text
-            className={styles.endLabel}
+            className="fill-ink-2 font-sans text-micro font-semibold"
             x={polar(LABEL_R, START_DEG + SWEEP_DEG).x}
             y={polar(LABEL_R, START_DEG + SWEEP_DEG).y}
             textAnchor="middle"
@@ -128,13 +128,28 @@ export function ScoreGauge({
           </text>
         </svg>
 
-        <div className={styles.center}>
-          <span className={styles.caption}>{caption}</span>
-          <span className={styles.scoreLine}>
-            <span className={styles.score} data-empty={!scored}>
+        {/*
+          가운데 텍스트 오버레이: 캡션 + 점수 + 등급 pill 세 줄.
+          top 56% 는 계산으로 맞춘 값이다 (300px 폭 기준, 링 안쪽 반지름 103.8px).
+            캡션 상단 모서리 → 중심에서 99.0px  (여유 4.8px)
+            점수 좌우 끝     → 90.8px          (여유 13.0px)
+            등급 pill 하단   → 54.9px          (여유 48.9px)
+          캡션 위쪽 여유가 5px 밖에 없다. 캡션 크기나 위 여백을 키우면 링을 침범하므로
+          이 값들을 바꿀 때는 다시 계산할 것.
+        */}
+        <div className="pointer-events-none absolute top-[56%] left-1/2 flex w-full -translate-1/2 flex-col items-center">
+          <span className="text-micro font-medium text-ink-2">{caption}</span>
+          <span className="mt-1 flex items-baseline gap-1">
+            <span
+              className={cn(
+                'num font-bold',
+                compact ? 'text-num-gauge-sm' : 'text-num-xl',
+                scored ? 'text-ink' : 'text-ink-4',
+              )}
+            >
               {scored ? animated.toFixed(1) : '—'}
             </span>
-            {scored && <span className={styles.unit}>점</span>}
+            {scored && <span className="text-section font-semibold text-ink-2">점</span>}
           </span>
           {/*
             등급 pill 을 게이지 안, 점수 바로 아래에 둔다.
@@ -143,7 +158,11 @@ export function ScoreGauge({
           */}
           {showGrade && (
             <span
-              className={styles.gradePill}
+              // WDS Content Badge Medium (13/500, 5·8, r8). 축소판은 12
+              className={cn(
+                'mt-2 inline-flex items-center rounded-sm px-2 py-1.25 font-medium',
+                compact ? 'text-micro' : 'text-caption',
+              )}
               style={{ background: meta.bg, color: meta.color }}
             >
               {meta.label}
@@ -153,9 +172,10 @@ export function ScoreGauge({
       </div>
 
       {showGrade && (
-        <div className={styles.footer}>
+        // 게이지 아래 보조 영역 (위험도 + 한 줄 설명)
+        <div className="mt-3 flex flex-col items-center gap-2">
           {risk && <Badge tone={risk.tone}>{risk.label}</Badge>}
-          <p className={styles.gradeCaption}>{meta.caption}</p>
+          <p className="max-w-75 px-4 text-center text-caption text-ink-2">{meta.caption}</p>
         </div>
       )}
     </div>

@@ -11,7 +11,6 @@ import { VideoUploadSection } from '@/components/upload/VideoUploadSection'
 import { useStore } from '@/hooks/queries'
 import { businessTypeLabel, formatDate, formatNumber } from '@/lib/format'
 import { PATHS } from '@/routes/paths'
-import styles from './StoreDetailPage.module.css'
 
 export function StoreDetailPage() {
   const { storeId: storeIdParam } = useParams<{ storeId: string }>()
@@ -55,69 +54,75 @@ export function StoreDetailPage() {
 
         {store && (
           <>
-            <section className={styles.summary}>
-              <div className={styles.summaryHead}>
-                <h2 className={styles.storeName}>{store.name}</h2>
-                <Badge tone="brand">{businessTypeLabel(store.businessType)}</Badge>
+            <section className="px-(--gutter) pb-(--section-y)">
+              <div className="flex items-center gap-3">
+                <h2 className="min-w-0 flex-[0_1_auto] text-display font-bold">{store.name}</h2>
+                <Badge tone="brand" size="lg">
+                  {businessTypeLabel(store.businessType)}
+                </Badge>
               </div>
 
-              <dl className={styles.summaryMeta}>
-                <div className={styles.metaRow}>
-                  <dt className={styles.metaLabel}>주소</dt>
-                  <dd className={styles.metaValue}>{store.address || '—'}</dd>
+              <dl className="mt-5 border-t border-line-alt">
+                <div className="flex items-baseline justify-between gap-4 border-b border-line-alt py-3 text-body-sm">
+                  <dt className="shrink-0 text-ink-2">주소</dt>
+                  <dd className="min-w-0 text-right font-semibold break-keep text-ink">
+                    {store.address || '—'}
+                  </dd>
                 </div>
-                <div className={styles.metaRow}>
-                  <dt className={styles.metaLabel}>좌석 수</dt>
-                  <dd className={`${styles.metaValue} num`}>
+                <div className="flex items-baseline justify-between gap-4 border-b border-line-alt py-3 text-body-sm">
+                  <dt className="shrink-0 text-ink-2">좌석 수</dt>
+                  <dd className={`min-w-0 text-right font-semibold break-keep text-ink num`}>
                     {store.seatCount !== undefined && store.seatCount !== null
                       ? `${formatNumber(store.seatCount)}석`
                       : '—'}
                   </dd>
                 </div>
-                <div className={styles.metaRow}>
-                  <dt className={styles.metaLabel}>개업일</dt>
-                  <dd className={`${styles.metaValue} num`}>{formatDate(store.openedAt)}</dd>
+                <div className="flex items-baseline justify-between gap-4 border-b border-line-alt py-3 text-body-sm">
+                  <dt className="shrink-0 text-ink-2">개업일</dt>
+                  <dd className={`min-w-0 text-right font-semibold break-keep text-ink num`}>
+                    {formatDate(store.openedAt)}
+                  </dd>
                 </div>
               </dl>
             </section>
 
-            <nav className={styles.shortcuts}>
+            <nav className="border-t border-line px-(--gutter)">
               <ListRow
-                icon={<ChartIcon size={19} strokeWidth={1.8} />}
+                icon={<ChartIcon size={24} />}
                 title="대시보드"
                 description="운영 점수와 방문객·매출 보기"
                 to={PATHS.dashboardOf(store.storeId)}
               />
               <ListRow
-                icon={<DocumentIcon size={19} strokeWidth={1.8} />}
+                icon={<DocumentIcon size={24} />}
                 title="금융기관용 리포트"
                 description="금융기관에 보여줄 점수와 근거"
                 to={PATHS.report(store.storeId)}
               />
             </nav>
 
-            <div className={styles.uploads}>
-              <section className={styles.uploadBlock}>
-                <h3 className={styles.uploadTitle}>
-                  <span className={styles.uploadTitleIcon}>
-                    <VideoIcon size={18} strokeWidth={1.9} />
+            <div className="flex flex-col border-t border-line bg-surface-alt">
+              <section className="px-(--gutter) py-(--section-y) not-first:border-t not-first:border-line">
+                <h3 className="flex items-center gap-3 text-section font-semibold text-ink">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-brand text-on-brand">
+                    <VideoIcon size={20} />
                   </span>
                   매장 영상 올리기
                 </h3>
-                <p className={styles.uploadDesc}>
+                <p className="mt-3 mb-5 text-caption text-ink-2">
                   매장 안을 찍은 영상을 올리면 방문객 수와 머문 시간을 분석해요
                 </p>
                 <VideoUploadSection storeId={store.storeId} />
               </section>
 
-              <section className={styles.uploadBlock}>
-                <h3 className={styles.uploadTitle}>
-                  <span className={styles.uploadTitleIcon}>
-                    <TableIcon size={18} strokeWidth={1.9} />
+              <section className="px-(--gutter) py-(--section-y) not-first:border-t not-first:border-line">
+                <h3 className="flex items-center gap-3 text-section font-semibold text-ink">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-brand text-on-brand">
+                    <TableIcon size={20} />
                   </span>
                   매출 파일 올리기
                 </h3>
-                <p className={styles.uploadDesc}>
+                <p className="mt-3 mb-5 text-caption text-ink-2">
                   날짜별 매출 CSV를 올리면 매출 흐름과 방문객당 매출을 계산해요
                 </p>
                 <SalesUploadSection storeId={store.storeId} />
