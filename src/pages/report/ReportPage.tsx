@@ -13,7 +13,6 @@ import { formatScore, roleLabel } from '@/lib/format'
 import { gradeMeta, hasScore, riskMeta } from '@/lib/grade'
 import { PATHS } from '@/routes/paths'
 import { useAuthStore } from '@/store/authStore'
-import styles from './ReportPage.module.css'
 
 /**
  * 금융기관용 리포트.
@@ -48,27 +47,28 @@ export function ReportPage() {
 
   return (
     <>
-      <TopBar
-        title="금융기관용 리포트"
-        back
-        backTo={PATHS.dashboardOf(storeId)}
-        bordered
-      />
+      <TopBar title="금융기관용 리포트" back backTo={PATHS.dashboardOf(storeId)} bordered />
 
       <PageBody>
         {report.isPending && <ReportSkeleton />}
 
-        {report.isError && <ReportErrorState error={report.error} storeId={storeId} onRetry={() => report.refetch()} />}
+        {report.isError && (
+          <ReportErrorState
+            error={report.error}
+            storeId={storeId}
+            onRetry={() => report.refetch()}
+          />
+        )}
 
         {data && (
           <>
-            <div className={styles.disclaimerTop}>
+            <div className="mt-[calc(--spacing(4)-var(--page-top))] px-(--gutter)">
               <NoticeBox tone="brand">
                 운영 상태를 참고하는 지표예요. 신용등급이나 대출 심사 결과는 아니에요.
               </NoticeBox>
             </div>
 
-            <section className={styles.scoreBlock}>
+            <section className="px-(--gutter) pt-5 pb-1">
               <ScoreGauge
                 score={data.operationScore}
                 grade={data.grade}
@@ -79,68 +79,77 @@ export function ReportPage() {
               />
             </section>
 
-            <div className={styles.summaryTable}>
-              <div className={styles.summaryRow}>
-                <span className={styles.summaryLabel}>매장</span>
-                <span className={styles.summaryValue}>
+            <div className="mx-(--gutter) mt-5 overflow-hidden rounded-lg border border-line">
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-body-sm not-first:border-t not-first:border-line-alt">
+                <span className="shrink-0 text-ink-2">매장</span>
+                <span className="font-semibold text-ink tabular-nums">
                   {store.data?.name ?? `#${data.storeId}`}
                 </span>
               </div>
-              <div className={styles.summaryRow}>
-                <span className={styles.summaryLabel}>운영 안정성 점수</span>
-                <span className={styles.summaryValue}>
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-body-sm not-first:border-t not-first:border-line-alt">
+                <span className="shrink-0 text-ink-2">운영 안정성 점수</span>
+                <span className="font-semibold text-ink tabular-nums">
                   {hasScore(data.operationScore) ? `${formatScore(data.operationScore)}점` : '—'}
                 </span>
               </div>
-              <div className={styles.summaryRow}>
-                <span className={styles.summaryLabel}>등급</span>
-                <span className={styles.summaryValue} style={{ color: meta.color }}>
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-body-sm not-first:border-t not-first:border-line-alt">
+                <span className="shrink-0 text-ink-2">등급</span>
+                <span className="font-semibold text-ink tabular-nums" style={{ color: meta.color }}>
                   {meta.label}
                 </span>
               </div>
-              <div className={styles.summaryRow}>
-                <span className={styles.summaryLabel}>위험도</span>
-                <span className={styles.summaryValue}>{risk ? risk.value : '—'}</span>
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-body-sm not-first:border-t not-first:border-line-alt">
+                <span className="shrink-0 text-ink-2">위험도</span>
+                <span className="font-semibold text-ink tabular-nums">
+                  {risk ? risk.value : '—'}
+                </span>
               </div>
               {role && (
-                <div className={styles.summaryRow}>
-                  <span className={styles.summaryLabel}>권한</span>
-                  <span className={styles.summaryValue}>{roleLabel(role)}</span>
+                <div className="flex items-center justify-between gap-3 px-4 py-3 text-body-sm not-first:border-t not-first:border-line-alt">
+                  <span className="shrink-0 text-ink-2">권한</span>
+                  <span className="font-semibold text-ink tabular-nums">{roleLabel(role)}</span>
                 </div>
               )}
             </div>
 
-            <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>종합 의견</h2>
+            <section className="px-(--gutter) pt-6">
+              <h2 className="text-body-lg font-semibold text-ink">종합 의견</h2>
               {data.summary?.trim() ? (
-                <p className={styles.summaryText}>{data.summary.trim()}</p>
+                <p className="mt-3 rounded-lg bg-surface-alt p-4 text-body-sm text-ink">
+                  {data.summary.trim()}
+                </p>
               ) : (
-                <p className={styles.emptyText}>
+                <p className="mt-3 text-caption text-ink-2">
                   종합 의견을 내려면 데이터가 더 필요해요
                 </p>
               )}
             </section>
 
-            <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>판단 근거</h2>
+            <section className="px-(--gutter) pt-6">
+              <h2 className="text-body-lg font-semibold text-ink">판단 근거</h2>
               {evidence.length > 0 ? (
-                <ol className={styles.evidenceList}>
+                <ol className="mt-1 flex flex-col">
                   {evidence.map((item, index) => (
-                    <li key={`${index}-${item.slice(0, 12)}`} className={styles.evidenceItem}>
-                      <span className={styles.evidenceNumber}>{index + 1}</span>
-                      <span className={styles.evidenceText}>{item.trim()}</span>
+                    <li
+                      key={`${index}-${item.slice(0, 12)}`}
+                      className="flex items-start gap-3 py-4 not-first:border-t not-first:border-line-alt"
+                    >
+                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ink text-micro font-semibold text-on-ink tabular-nums">
+                        {index + 1}
+                      </span>
+                      <span className="min-w-0 flex-auto text-body-sm text-ink">{item.trim()}</span>
                     </li>
                   ))}
                 </ol>
               ) : (
-                <p className={styles.emptyText}>
+                <p className="mt-3 text-caption text-ink-2">
                   아직 근거가 없어요. 영상이나 매출 파일을 올리면 함께 보여드려요.
                 </p>
               )}
             </section>
 
-            <div className={styles.usageNotice}>
-              <span className={styles.usageNoticeTitle}>이용 안내</span>
+            <div className="mx-(--gutter) mt-5 rounded-md bg-surface-alt p-4 text-caption whitespace-pre-line text-ink-2">
+              <span className="mb-2 block text-caption font-semibold text-ink">이용 안내</span>
               {data.usageNotice?.trim() ||
                 '매장 운영 데이터로 계산한 참고 자료예요. 대출 심사나 신용평가 같은 금융 결정에는 다른 자료와 함께 활용해 주세요.'}
             </div>
@@ -204,5 +213,7 @@ function ReportErrorState({
     )
   }
 
-  return <ErrorState title="리포트를 불러오지 못했어요" message={apiError.message} onRetry={onRetry} />
+  return (
+    <ErrorState title="리포트를 불러오지 못했어요" message={apiError.message} onRetry={onRetry} />
+  )
 }

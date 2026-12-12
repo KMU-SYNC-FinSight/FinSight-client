@@ -18,7 +18,6 @@ import {
   validatePassword,
 } from '@/lib/validation'
 import { PATHS } from '@/routes/paths'
-import styles from './AuthForm.module.css'
 
 export function SignupPage() {
   const navigate = useNavigate()
@@ -56,23 +55,21 @@ export function SignupPage() {
   const apiError = mutation.isError ? toApiError(mutation.error) : null
   // 가입 충돌(409)은 이미 가입한 이메일이다. 서버 문구 대신 다음 행동을 알려 준다.
   const serverError =
-    apiError?.status === 409 ? '이미 가입한 이메일이에요. 로그인해 주세요.' : (apiError?.message ?? null)
+    apiError?.status === 409
+      ? '이미 가입한 이메일이에요. 로그인해 주세요.'
+      : (apiError?.message ?? null)
 
   return (
-    <div className={styles.page}>
+    <div className="flex flex-auto flex-col">
       <TopBar back backTo={PATHS.login} />
 
       <PageBody>
-        <div className={styles.headlineArea}>
-          <Headline
-            title={'계정을 만들고\n매장 점수를 받아보세요'}
-          />
+        <div className="px-(--gutter)">
+          <Headline title={'계정을 만들고\n매장 점수를 받아보세요'} />
         </div>
 
-        <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          {serverError && (
-            <NoticeBox tone="danger">{serverError}</NoticeBox>
-          )}
+        <form className="flex flex-col gap-5 px-(--gutter)" onSubmit={handleSubmit} noValidate>
+          {serverError && <NoticeBox tone="danger">{serverError}</NoticeBox>}
 
           <TextField
             label="이름"
@@ -113,20 +110,23 @@ export function SignupPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
 
-          <div className={styles.submitArea}>
+          <div className="pt-1">
             <Button type="submit" loading={mutation.isPending}>
               동의하고 가입하기
             </Button>
           </div>
         </form>
 
-        <p className={styles.notice}>
+        <p className="px-(--gutter) pt-1 text-caption text-ink-2">
           가입하면 서비스 이용약관과 개인정보 처리방침에 동의한 것으로 봐요
         </p>
 
-        <p className={styles.altAction}>
+        <p className="flex items-center justify-center gap-1 px-(--gutter) pt-8 pb-2 text-body-sm text-ink-2">
           이미 계정이 있나요?
-          <Link to={PATHS.login} className={styles.altLink}>
+          <Link
+            to={PATHS.login}
+            className="inline-flex items-center rounded-badge py-1 text-body-lg font-semibold text-ink active:bg-fill"
+          >
             로그인
           </Link>
         </p>

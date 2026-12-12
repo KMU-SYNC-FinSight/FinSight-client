@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { usePrefersReducedMotion } from '@/hooks/useAnimatedNumber'
-import styles from './Reveal.module.css'
+import { cn } from '@/lib/cn'
 
 interface RevealProps {
   children: ReactNode
@@ -45,8 +45,13 @@ export function Reveal({ children, delay = 0 }: RevealProps) {
   return (
     <div
       ref={ref}
-      className={styles.reveal}
-      data-visible={visible}
+      // 화면 밖으로 나갈 때 다시 사라지게 하지는 않는다 (한 번 나타나면 그대로 둔다).
+      // 애니메이션을 줄이도록 설정했으면 처음부터 보이게 한다.
+      className={cn(
+        'transition-[opacity,transform] delay-(--reveal-delay) duration-(--dur-reveal) ease-out',
+        'motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none',
+        visible ? 'translate-y-0 opacity-100' : 'translate-y-3.5 opacity-0',
+      )}
       style={{ '--reveal-delay': `${delay}ms` } as CSSProperties}
     >
       {children}

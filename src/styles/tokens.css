@@ -8,10 +8,11 @@
  *   - 글자                       → WDS 텍스트 스타일 (Pretendard)
  *
  * ── 규율 ──────────────────────────────────────
- * 1. CSS 에 색·글자크기·간격을 하드코딩하지 않는다. 전부 여기 변수를 쓴다.
- * 2. 길이 값은 4px 그리드에 붙인다.
- * 3. 글자 크기는 --fs-* 가 전부다. 크기마다 WDS 자간(--ls-*)·줄높이(--lh-*)가 짝으로 있다.
- *    font-size 를 쓰면 같은 이름의 letter-spacing 을 함께 쓴다.
+ * 1. 화면 스타일은 Tailwind 클래스로 쓴다. 이 값들은 global.css 의 @theme 이 유틸리티로 연결한다
+ *    (bg-brand, text-ink-2, text-caption, rounded-md …). 색·글자크기를 클래스 밖에서 하드코딩하지 않는다.
+ * 2. 길이는 rem. 간격·크기는 Tailwind 기본 스케일(1 = 0.25rem = 4px)을 쓴다.
+ * 3. 글자 크기 유틸(text-caption 등)은 WDS 줄높이·자간을 함께 건다.
+ * 4. 이름이 Tailwind 테마와 겹치는 값(--font-sans, --shadow-*, --ease-out)은 global.css 의 @theme 에 있다.
  */
 
 :root {
@@ -97,16 +98,16 @@
    * micro       Caption 1      12 / 1.334 / 2.52%  — 짧은 라벨·뱃지 전용. 문장은 caption 이상
    * hero        Title 1        32 / 1.375 / -2.53%
    */
-  --fs-hero: 32px;
-  --fs-display: 24px;
-  --fs-title: 20px;
-  --fs-headline: 18px;
-  --fs-section: 17px;
-  --fs-body-lg: 16px;
-  --fs-body: 15px;
-  --fs-body-sm: 14px;
-  --fs-caption: 13px;
-  --fs-micro: 12px;
+  --fs-hero: 2rem;
+  --fs-display: 1.5rem;
+  --fs-title: 1.25rem;
+  --fs-headline: 1.125rem;
+  --fs-section: 1.0625rem;
+  --fs-body-lg: 1rem;
+  --fs-body: 0.9375rem;
+  --fs-body-sm: 0.875rem;
+  --fs-caption: 0.8125rem;
+  --fs-micro: 0.75rem;
 
   --lh-hero: 1.375;
   --lh-display: 1.334;
@@ -134,10 +135,10 @@
   --ls-micro: 0.0252em;
 
   /* 숫자 전용 (WDS Display 2 / Title 1 / Heading 2) */
-  --fs-num-xl: 40px; /* 게이지 점수 */
-  --fs-num-gauge-sm: 36px; /* 게이지 축소판 (WDS Display 3) */
-  --fs-num-lg: 32px; /* 매장 카드 점수 */
-  --fs-num-md: 20px; /* 지표 값 */
+  --fs-num-xl: 2.5rem; /* 게이지 점수 */
+  --fs-num-gauge-sm: 2.25rem; /* 게이지 축소판 (WDS Display 3) */
+  --fs-num-lg: 2rem; /* 매장 카드 점수 */
+  --fs-num-md: 1.25rem; /* 지표 값 */
   --ls-num-xl: -0.0282em;
   --ls-num-gauge-sm: -0.027em;
   --ls-num-lg: -0.0253em;
@@ -152,25 +153,22 @@
   --fw-semibold: 600;
   --fw-bold: 700;
 
-  --font-sans:
-    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
-    'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', Roboto, sans-serif;
 
   /* ══════════════ 간격 (FinSight Layout/Space, 4px 그리드) ══════════════ */
-  --sp-1: 4px;
-  --sp-2: 8px;
-  --sp-3: 12px;
-  --sp-4: 16px;
-  --sp-5: 20px;
-  --sp-6: 24px;
-  --sp-7: 32px;
-  --sp-8: 40px;
-  --sp-9: 48px;
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-7: 2rem;
+  --sp-8: 2.5rem;
+  --sp-9: 3rem;
 
   --gutter: var(--sp-5); /* Layout/Gutter */
   --page-top: var(--sp-6); /* Layout/Page Top */
   --section-y: var(--sp-7); /* Layout/Section Y */
-  --text-max: 280px; /* Layout/Text Max Width — 빈 상태 설명 */
+  --text-max: 17.5rem; /* Layout/Text Max Width — 빈 상태 설명 */
 
   /* ══ 안전 영역 ══
    * 홈 화면 실행 시 콘텐츠가 상태바 아래까지 올라간다(black-translucent).
@@ -179,46 +177,46 @@
   --safe-bottom: env(safe-area-inset-bottom);
 
   /* ══ 높이 (FinSight Layout/Size) ══ */
-  --topbar-h: 56px;
-  --tabbar-h: 60px;
-  --control-lg: 48px; /* WDS Button/Textfield Large */
-  --control-md: 40px; /* WDS Medium */
-  --control-sm: 32px; /* WDS Small */
-  --row-h: 64px;
-  --icon-tile: 40px; /* Size/Tile/M */
-  --tile-s: 32px;
+  --topbar-h: 3.5rem;
+  --tabbar-h: 3.75rem;
+  --control-lg: 3rem; /* WDS Button/Textfield Large */
+  --control-md: 2.5rem; /* WDS Medium */
+  --control-sm: 2rem; /* WDS Small */
+  --row-h: 4rem;
+  --icon-tile: 2.5rem; /* Size/Tile/M */
+  --tile-s: 2rem;
 
   /* WDS 컴포넌트 내부 여백 — 4px 그리드 밖이지만 WDS 스펙 그대로 둔다.
    * 컴포넌트 CSS 에서만 쓰고, 화면 레이아웃 간격에는 쓰지 않는다. */
-  --wds-badge-sm-x: 6px; /* Content Badge Small 4·6 */
-  --wds-badge-md-y: 5px; /* Content Badge Medium 5·8 */
-  --wds-btn-gap: 6px; /* 버튼 아이콘-글자 */
-  --wds-btn-md-y: 9px; /* Button Medium 9·20 */
-  --wds-btn-sm-y: 7px; /* Button Small 7·14 */
-  --wds-chip-x: 14px; /* Chip / Button Small 좌우 */
-  --tile-l: 56px;
-  --avatar: 60px;
+  --wds-badge-sm-x: 0.375rem; /* Content Badge Small 4·6 */
+  --wds-badge-md-y: 0.3125rem; /* Content Badge Medium 5·8 */
+  --wds-btn-gap: 0.375rem; /* 버튼 아이콘-글자 */
+  --wds-btn-md-y: 0.5625rem; /* Button Medium 9·20 */
+  --wds-btn-sm-y: 0.4375rem; /* Button Small 7·14 */
+  --wds-chip-x: 0.875rem; /* Chip / Button Small 좌우 */
+  --tile-l: 3.5rem;
+  --avatar: 3.75rem;
 
   /* ══ 반경 (FinSight Layout/Radius) ══ */
-  --r-xs: 4px;
-  --r-badge: 6px; /* Content Badge Small */
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 24px;
-  --r-pill: 999px;
+  --r-xs: 0.25rem;
+  --r-badge: 0.375rem; /* Content Badge Small */
+  --r-btn: 0.625rem; /* WDS Button Medium · Chip */
+  --r-sm: 0.5rem;
+  --r-md: 0.75rem;
+  --r-lg: 1rem;
+  --r-xl: 1.5rem;
+  --r-pill: 9999px;
 
   /* ══ 그림자 (WDS Shadow/Normal) ══ */
-  --shadow-card: 0 1px 2px -1px rgba(23, 23, 23, 0.1); /* Xsmall */
-  --shadow-raised: 0 2px 8px rgba(23, 23, 23, 0.08), 0 1px 4px rgba(23, 23, 23, 0.06); /* Medium */
-  --shadow-bar: 0 -1px 0 var(--line-alt);
-  --shadow-frame: 0 0 0 1px rgba(23, 23, 25, 0.05), 0 8px 40px rgba(23, 23, 25, 0.08);
+
+
+
 
   /* ══ 앱 프레임 ══ */
-  --frame-max: 448px;
+  --frame-max: 28rem;
 
   /* ══ 모션 ══ */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
   --dur-fast: 120ms;
   --dur-base: 200ms;
   --dur-screen: 240ms; /* 화면 전환 */

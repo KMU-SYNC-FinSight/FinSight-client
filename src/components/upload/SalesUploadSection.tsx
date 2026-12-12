@@ -11,7 +11,6 @@ import { CsvResultCard } from './CsvResultCard'
 import { FilePickField, UploadProgress } from './FilePickField'
 import { UploadStepper } from './UploadStepper'
 import { NoticeBox } from '@/components/ui/NoticeBox'
-import styles from './UploadPanel.module.css'
 
 const MAX_CSV_BYTES = 20 * 1024 * 1024
 
@@ -61,7 +60,7 @@ export function SalesUploadSection({ storeId }: { storeId: number }) {
   const isTransferring = mutation.isPending
 
   return (
-    <div className={styles.panel}>
+    <div className="flex flex-col gap-4">
       {!result && (
         <>
           <FilePickField
@@ -93,9 +92,9 @@ export function SalesUploadSection({ storeId }: { storeId: number }) {
 
       {result && (
         <>
-          <div className={styles.statusCard}>
-            <div className={styles.statusHead}>
-              <span className={styles.statusFile}>
+          <div className="rounded-md border border-line bg-surface p-4">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <span className="min-w-0 truncate text-caption font-semibold text-ink-2">
                 {polling.data?.originalFileName ?? file?.name ?? '올린 CSV'}
               </span>
             </div>
@@ -112,7 +111,9 @@ export function SalesUploadSection({ storeId }: { storeId: number }) {
           </div>
 
           {result.skippedRows > 0 && (
-            <NoticeBox tone="warning">{result.skippedRows}개 행은 형식이 맞지 않아 제외했어요. 날짜와 금액을 확인해 주세요.</NoticeBox>
+            <NoticeBox tone="warning">
+              {result.skippedRows}개 행은 형식이 맞지 않아 제외했어요. 날짜와 금액을 확인해 주세요.
+            </NoticeBox>
           )}
 
           <Button variant="secondary" size="md" onClick={reset}>

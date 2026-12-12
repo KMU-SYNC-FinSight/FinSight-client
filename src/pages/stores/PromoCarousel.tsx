@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronRightIcon, CloseIcon, PauseIcon, PlayIcon } from '@/components/icons'
 import { usePrefersReducedMotion } from '@/hooks/useAnimatedNumber'
-import styles from './PromoCarousel.module.css'
+import { cn } from '@/lib/cn'
 
 export interface PromoSlide {
   title: string
@@ -28,13 +28,7 @@ const RESUME_AFTER_MS = 9000
  *
  * 자동으로 움직이는 콘텐츠에는 멈출 수단이 있어야 한다 (WCAG 2.2.2).
  */
-export function PromoCarousel({
-  slides,
-  onClose,
-}: {
-  slides: PromoSlide[]
-  onClose: () => void
-}) {
+export function PromoCarousel({ slides, onClose }: { slides: PromoSlide[]; onClose: () => void }) {
   const trackRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
   const [autoPlay, setAutoPlay] = useState(true)
@@ -78,24 +72,32 @@ export function PromoCarousel({
   }
 
   return (
-    <div className={styles.wrap}>
+    <div className="relative mx-(--gutter) mt-1 mb-8 overflow-hidden rounded-lg bg-brand-wash shadow-card">
       <div
         ref={trackRef}
-        className={`${styles.track} no-scrollbar`}
+        className={`flex snap-x snap-mandatory overflow-x-auto scroll-smooth no-scrollbar`}
         onScroll={handleScroll}
         onPointerDown={hold}
       >
         {slides.map((slide) => (
-          <button key={slide.title} type="button" className={styles.slide} onClick={slide.onClick}>
-            <span className={styles.slideBody}>
-              <span className={styles.title}>{slide.title}</span>
-              <span className={styles.desc}>{slide.desc}</span>
-              <span className={styles.cta}>
+          <button
+            key={slide.title}
+            type="button"
+            className="flex shrink-0 grow-0 basis-full snap-start items-start gap-4 pt-5 pr-12 pb-3 pl-(--gutter) text-left"
+            onClick={slide.onClick}
+          >
+            <span className="block min-w-0 flex-auto pr-2">
+              <span className="block text-section font-semibold text-ink">{slide.title}</span>
+              <span className="mt-2 block text-caption text-ink-2">{slide.desc}</span>
+              <span className="mt-2 inline-flex items-center gap-0.5 pt-1 text-caption font-semibold text-brand-ink">
                 {slide.cta}
                 <ChevronRightIcon size={16} />
               </span>
             </span>
-            <span className={styles.art} aria-hidden="true">
+            <span
+              className="grid size-10 shrink-0 place-items-center rounded-md bg-brand-veil text-brand-ink"
+              aria-hidden="true"
+            >
               {slide.icon}
             </span>
           </button>
@@ -103,20 +105,25 @@ export function PromoCarousel({
       </div>
 
       {count > 1 && (
-        <div className={styles.controls}>
-          <div className={styles.dots}>
+        <div className="flex items-center gap-1 px-(--gutter) pb-4">
+          <div className="flex items-center gap-1">
             {slides.map((slide, index) => (
               <button
                 key={slide.title}
                 type="button"
-                className={styles.dotButton}
+                className="grid h-5 place-items-center"
                 onClick={() => {
                   hold()
                   scrollTo(index)
                 }}
                 aria-label={`${index + 1}번째 안내 보기`}
               >
-                <span className={styles.dot} data-current={index === active} />
+                <span
+                  className={cn(
+                    'h-2 rounded-full transition-[width,background-color] duration-(--dur-base) ease-out',
+                    index === active ? 'w-5 bg-brand-ink' : 'w-2 bg-line-strong',
+                  )}
+                />
               </button>
             ))}
           </div>
@@ -124,22 +131,23 @@ export function PromoCarousel({
           {!reducedMotion && (
             <button
               type="button"
-              className={styles.toggle}
+              className="ml-auto grid size-6 place-items-center rounded-sm text-brand-ink active:bg-(--ink-alpha-6)"
               onClick={() => setAutoPlay((v) => !v)}
               aria-label={autoPlay ? '자동 넘김 멈추기' : '자동 넘김 시작'}
               aria-pressed={!autoPlay}
             >
-              {autoPlay ? (
-                <PauseIcon size={16} />
-              ) : (
-                <PlayIcon size={16} />
-              )}
+              {autoPlay ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
             </button>
           )}
         </div>
       )}
 
-      <button type="button" className={styles.close} onClick={onClose} aria-label="안내 닫기">
+      <button
+        type="button"
+        className="absolute top-1 right-1 grid size-10 place-items-center rounded-md text-ink-4 active:bg-(--ink-alpha-6)"
+        onClick={onClose}
+        aria-label="안내 닫기"
+      >
         <CloseIcon size={20} />
       </button>
     </div>

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
-import styles from './ScreenTransition.module.css'
 
 /**
  * 화면이 바뀔 때 본문만 부드럽게 올라오게 한다.
@@ -11,7 +10,11 @@ import styles from './ScreenTransition.module.css'
 export function ScreenTransition({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   return (
-    <div key={pathname} className={styles.screen}>
+    // 나가는 화면까지 애니메이션하려면 두 화면을 동시에 마운트해야 해서 진입만 건다.
+    <div
+      key={pathname}
+      className="flex min-w-0 flex-auto animate-screen-in flex-col motion-reduce:animate-none"
+    >
       {children}
     </div>
   )

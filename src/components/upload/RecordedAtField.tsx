@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { CalendarIcon, ChevronDownIcon, ClockIcon } from '@/components/icons'
 import { datePartOf, hourPartOf, joinRecordedAt, maxHourOf, toDateValue } from '@/lib/datetime'
 import { formatDate } from '@/lib/format'
-import styles from './UploadPanel.module.css'
+import { cn } from '@/lib/cn'
 
 interface RecordedAtFieldProps {
   /** `YYYY-MM-DDTHH:00` 또는 아직 고르지 않았으면 빈 문자열 */
@@ -11,6 +11,25 @@ interface RecordedAtFieldProps {
   error?: string | null
   disabled?: boolean
 }
+
+/*
+ * 촬영 일시 (날짜 + 시). WDS Select 두 칸.
+ * 흰 면 + Line/Normal/Neutral 테두리 + Xsmall 그림자, r12, 높이 48.
+ * 포커스는 TextField 와 같은 언어 — 테두리가 Label/Normal 로 진해진다.
+ * relative 는 투명 input 을 덮기 위한 기준 상자.
+ */
+const SELECT =
+  'relative flex min-h-12 min-w-0 items-center gap-2 rounded-md border border-line bg-surface p-3 shadow-card transition-colors duration-(--dur-fast) ease-out focus-within:border-ink'
+
+const VALUE = 'min-w-0 flex-auto truncate px-1 text-body-lg'
+
+/*
+ * 칸을 덮는 native input / select.
+ * 값 표시는 우리가 그리므로 위젯 자체는 숨기고 탭 영역으로만 쓴다.
+ * 글자 크기를 16px 로 두는 이유는 iOS 확대 방지 (text-input).
+ */
+const NATIVE =
+  'absolute inset-0 size-full cursor-pointer appearance-none border-0 bg-transparent p-0 text-input opacity-0 disabled:cursor-not-allowed'
 
 /**
  * 영상 촬영 일시 입력. 서버의 `recordedAt` (필수) 을 만든다.
@@ -55,18 +74,18 @@ export function RecordedAtField({
   }
 
   return (
-    <div className={styles.when}>
-      <p className={styles.whenLabel}>촬영 날짜와 시간</p>
+    <div className="flex flex-col gap-2">
+      <p className="text-caption font-semibold text-ink-2">촬영 날짜와 시간</p>
 
-      <div className={styles.whenSelects} data-disabled={disabled}>
-        <div className={styles.whenSelect} data-invalid={Boolean(error)}>
-          <span className={styles.whenLead} aria-hidden="true">
+      <div className={cn('grid grid-cols-2 gap-2', disabled && 'opacity-60')}>
+        <div className={cn(SELECT, error && 'border-negative/28')}>
+          <span className="grid shrink-0 place-items-center text-ink-2" aria-hidden="true">
             <CalendarIcon size={20} />
           </span>
-          <span className={styles.whenValue} data-empty={!date} aria-hidden="true">
+          <span className={cn(VALUE, date ? 'text-ink' : 'text-ink-5')} aria-hidden="true">
             {date ? formatDate(date) : '날짜 선택'}
           </span>
-          <span className={styles.whenChevron} aria-hidden="true">
+          <span className="grid shrink-0 place-items-center p-1 text-ink-4" aria-hidden="true">
             <ChevronDownIcon size={16} />
           </span>
           <label className="sr-only" htmlFor={dateId}>
@@ -74,7 +93,7 @@ export function RecordedAtField({
           </label>
           <input
             id={dateId}
-            className={styles.whenInput}
+            className={NATIVE}
             type="date"
             value={date}
             max={today}
@@ -91,14 +110,14 @@ export function RecordedAtField({
           />
         </div>
 
-        <div className={styles.whenSelect} data-invalid={Boolean(error)}>
-          <span className={styles.whenLead} aria-hidden="true">
+        <div className={cn(SELECT, error && 'border-negative/28')}>
+          <span className="grid shrink-0 place-items-center text-ink-2" aria-hidden="true">
             <ClockIcon size={20} />
           </span>
-          <span className={styles.whenValue} data-empty={hour === null} aria-hidden="true">
+          <span className={cn(VALUE, hour === null ? 'text-ink-5' : 'text-ink')} aria-hidden="true">
             {hour === null ? '시간 선택' : `${hour}시`}
           </span>
-          <span className={styles.whenChevron} aria-hidden="true">
+          <span className="grid shrink-0 place-items-center p-1 text-ink-4" aria-hidden="true">
             <ChevronDownIcon size={16} />
           </span>
           <label className="sr-only" htmlFor={hourId}>
@@ -106,7 +125,7 @@ export function RecordedAtField({
           </label>
           <select
             id={hourId}
-            className={styles.whenInput}
+            className={NATIVE}
             value={hour === null ? '' : String(hour)}
             disabled={disabled}
             onChange={(e) => handleHour(e.target.value)}
@@ -124,11 +143,11 @@ export function RecordedAtField({
       </div>
 
       {error ? (
-        <p className={styles.whenError} role="alert">
+        <p className="flex items-center gap-1 text-micro text-danger-ink" role="alert">
           {error}
         </p>
       ) : (
-        <p className={styles.whenHint}>
+        <p className="text-micro text-ink-2">
           파일 정보로 미리 채웠어요. 실제로 찍은 시간과 다르면 고쳐 주세요.
         </p>
       )}

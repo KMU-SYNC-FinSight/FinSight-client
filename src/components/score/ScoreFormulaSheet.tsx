@@ -1,6 +1,5 @@
 import { InfoIcon } from '@/components/icons'
 import { Sheet } from '@/components/ui/Sheet'
-import styles from './ScoreFormulaSheet.module.css'
 
 /**
  * 운영 안정성 점수의 배점표.
@@ -25,37 +24,42 @@ const NEUTRAL_RATIO = 0.6
 export function ScoreFormulaSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Sheet open={open} title="점수 계산 방법" onClose={onClose}>
-      <p className={styles.intro}>
+      <p className="pb-5 text-body-sm leading-reading text-ink-2">
         아래 {FACTORS.length}가지 항목의 점수를 더해 {TOTAL}점 만점으로 계산해요
       </p>
 
-      <ul className={styles.list}>
+      <ul className="flex flex-col gap-4">
         {FACTORS.map((factor) => (
-          <li key={factor.label} className={styles.row}>
-            <span className={styles.label}>{factor.label}</span>
-            <span className={styles.bar} aria-hidden="true">
+          // 라벨 → 배점 막대 → 점수. 막대만 남는 폭을 먹는다.
+          <li key={factor.label} className="grid grid-cols-[auto_1fr_auto] items-center gap-3">
+            <span className="text-body-sm font-semibold text-ink">{factor.label}</span>
+            {/* 막대는 배점 비교용이다. 가장 큰 배점(25점)이 꽉 찬 상태. */}
+            <span className="h-2 min-w-6 overflow-hidden rounded-full bg-track" aria-hidden="true">
               <span
-                className={styles.fill}
+                className="block h-full rounded-full bg-brand"
                 style={{ width: `${(factor.weight / MAX_WEIGHT) * 100}%` }}
               />
             </span>
-            <span className={`${styles.weight} num`}>{factor.weight}점</span>
+            <span className="num min-w-10 text-right text-caption font-semibold text-ink-2">
+              {factor.weight}점
+            </span>
           </li>
         ))}
       </ul>
 
-      <p className={styles.total}>
+      <p className="mt-4 flex items-center justify-between border-t border-line pt-4 text-body font-semibold text-ink">
         <span>합계</span>
         <span className="num">{TOTAL}점</span>
       </p>
 
-      <div className={styles.note}>
-        <span className={styles.noteIcon}>
+      <div className="mt-5 flex gap-2 rounded-md bg-sunken p-4">
+        {/* 첫 줄 글자 높이에 맞춰 아이콘을 올린다 */}
+        <span className="grid h-[calc(var(--fs-caption)*var(--lh-body))] shrink-0 place-items-center text-ink-3">
           <InfoIcon size={20} />
         </span>
-        <p className={styles.noteBody}>
-          데이터가 부족한 항목은 일단 배점의 {NEUTRAL_RATIO * 100}%로 계산해요. 데이터가 쌓이면
-          실제 값으로 바뀌어서 점수가 달라질 수 있어요.
+        <p className="text-caption leading-reading text-ink-2">
+          데이터가 부족한 항목은 일단 배점의 {NEUTRAL_RATIO * 100}%로 계산해요. 데이터가 쌓이면 실제
+          값으로 바뀌어서 점수가 달라질 수 있어요.
         </p>
       </div>
     </Sheet>

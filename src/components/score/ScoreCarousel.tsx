@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { CarouselSlide } from '@/lib/slides'
-import styles from './ScoreCarousel.module.css'
+import { cn } from '@/lib/cn'
 
 /**
  * 리포트의 summary + evidence[] 를 한 장씩 넘겨보는 슬라이드.
@@ -57,10 +57,18 @@ export function ScoreCarousel({ slides }: { slides: CarouselSlide[] }) {
   if (slides.length === 0) return null
 
   return (
-    <div className={styles.wrap}>
+    <div className="flex flex-col gap-3">
+      {/*
+       * 가로 스크롤 + 스냅. 한 장이 화면 폭을 꽉 채우고, 넘기는 동안에만 다음 카드가 따라 들어온다.
+       *
+       * flex-basis 의 백분율은 flex 컨테이너의 content box 기준이다. 트랙에 padding-inline: G 가
+       * 있으므로 content box 는 이미 (W - 2G) 이고 카드 폭은 그냥 100% 여야 한다.
+       * 스냅된 카드가 [G, W-G] 를 차지하고 다음 카드의 왼쪽 끝이 G + (W-2G) + gap(G) = W 에 온다.
+       * gap 을 G 보다 줄이면 옆 카드가 삐져나온다.
+       */}
       <div
         ref={trackRef}
-        className={`${styles.track} no-scrollbar`}
+        className="no-scrollbar flex snap-x snap-mandatory scroll-px-(--gutter) gap-(--gutter) overflow-x-auto scroll-smooth px-(--gutter)"
         // 키보드로도 넘길 수 있게 스크롤 영역에 포커스를 준다.
         tabIndex={0}
         role="group"
@@ -70,34 +78,55 @@ export function ScoreCarousel({ slides }: { slides: CarouselSlide[] }) {
         {slides.map((slide, index) => (
           <article
             key={`${slide.kind}-${index}`}
-            className={styles.card}
+            className="shrink-0 grow-0 basis-full snap-start rounded-lg border border-line bg-surface p-5"
             data-slide={index}
-            data-kind={slide.kind}
             aria-roledescription="슬라이드"
             aria-label={`${index + 1} / ${slides.length} ${slide.label}`}
           >
-            <p className={styles.cardLabel}>
-              <span className={styles.cardIndex}>
+            {/* 첫 카드(종합 의견)는 브랜드색으로 강조 */}
+            <p
+              className={cn(
+                'flex items-center gap-2 text-micro font-semibold',
+                slide.kind === 'summary' ? 'text-brand-ink' : 'text-ink-2',
+              )}
+            >
+              <span
+                className={cn(
+                  'grid size-5 place-items-center rounded-full text-micro font-semibold tabular-nums',
+                  slide.kind === 'summary' ? 'bg-brand text-on-brand' : 'bg-fill text-ink-2',
+                )}
+              >
                 {slide.kind === 'summary' ? '!' : slide.index}
               </span>
               {slide.label}
             </p>
-            <p className={styles.cardText}>{slide.text}</p>
+            {/* 카드마다 글 길이가 달라도 높이가 튀지 않게 세 줄을 확보한다 */}
+            <p className="mt-3 min-h-[calc(3em*var(--lh-body2))] text-body text-ink">
+              {slide.text}
+            </p>
           </article>
         ))}
       </div>
 
       {slides.length > 1 && (
-        <div className={styles.dots}>
+        <div className="flex items-center justify-center gap-2">
           {slides.map((slide, index) => (
             <button
               key={`dot-${slide.kind}-${index}`}
               type="button"
-              className={styles.dotButton}
+              // 도트 자체 터치 영역은 넉넉하게
+              className="grid h-6 w-5 place-items-center"
               onClick={() => scrollTo(index)}
               aria-label={`${index + 1}번째 슬라이드로 이동`}
             >
-              <span className={styles.dot} aria-current={index === active} />
+              {/* Indicator/Dot: 비활성 8, 활성 20×8 */}
+              <span
+                className={cn(
+                  'h-2 rounded-full transition-[width,background-color] duration-180 ease-out',
+                  index === active ? 'w-5 bg-ink' : 'w-2 bg-line-strong',
+                )}
+                aria-current={index === active}
+              />
             </button>
           ))}
         </div>

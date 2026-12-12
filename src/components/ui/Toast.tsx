@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { AlertIcon, CheckIcon } from '@/components/icons'
-import styles from './Toast.module.css'
+import { cn } from '@/lib/cn'
 
 type ToastTone = 'default' | 'danger'
 
@@ -62,15 +62,25 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div className={styles.viewport} role="status" aria-live="polite">
+      {/* 프레임 하단에 뜨는 짧은 알림. 탭바 위로 올라온다. */}
+      <div
+        className="pointer-events-none fixed bottom-[calc(var(--tabbar-h)+var(--safe-bottom)+--spacing(4))] left-1/2 z-60 flex w-[min(var(--frame-max)-2rem,100vw-2rem)] -translate-x-1/2 flex-col gap-2"
+        role="status"
+        aria-live="polite"
+      >
         {items.map((item) => (
-          <div key={item.id} className={styles.toast} data-tone={item.tone}>
-            <span className={styles.icon}>
-              {item.tone === 'danger' ? (
-                <AlertIcon size={20} />
-              ) : (
-                <CheckIcon size={20} />
+          <div
+            key={item.id}
+            className="flex animate-toast-in items-center gap-2 rounded-md bg-inverse/88 px-4 py-3 text-body font-medium text-on-ink shadow-raised backdrop-blur-sm"
+          >
+            {/* WDS Toast 는 배경을 바꾸지 않고 아이콘 색으로 구분한다 */}
+            <span
+              className={cn(
+                'grid shrink-0 place-items-center',
+                item.tone === 'danger' ? 'text-negative' : 'text-brand',
               )}
+            >
+              {item.tone === 'danger' ? <AlertIcon size={20} /> : <CheckIcon size={20} />}
             </span>
             {item.message}
           </div>

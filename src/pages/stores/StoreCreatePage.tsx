@@ -24,7 +24,6 @@ import {
 } from '@/lib/validation'
 import { PATHS } from '@/routes/paths'
 import { useAuthStore } from '@/store/authStore'
-import styles from './StoreCreatePage.module.css'
 
 const BUSINESS_TYPE_OPTIONS = BUSINESS_TYPES.map((value) => ({
   value,
@@ -94,19 +93,17 @@ export function StoreCreatePage() {
     <>
       <TopBar title="매장 등록" back backTo={PATHS.stores} bordered />
 
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      <form className="flex min-h-0 flex-auto flex-col" onSubmit={handleSubmit} noValidate>
         <PageBody hasFooter>
-          <div className={styles.inner}>
+          <div className="px-(--gutter)">
             <Headline
               title={'매장 정보를\n알려 주세요'}
               description="이름과 업종만 있으면 바로 등록할 수 있어요"
             />
 
-            {serverError && (
-              <NoticeBox tone="danger">{serverError}</NoticeBox>
-            )}
+            {serverError && <NoticeBox tone="danger">{serverError}</NoticeBox>}
 
-            <div className={styles.fields}>
+            <div className="flex flex-col gap-6">
               <TextField
                 label="매장 이름"
                 type="text"
