@@ -31,7 +31,7 @@ node scripts/build-logo-assets.mjs   # 로고·PWA 아이콘 재생성 (macOS)
 | 클라이언트 상태 | zustand + persist — 인증 세션과 선택 매장만 |
 | HTTP | axios — 인터셉터로 Bearer 자동 부착, 401 처리 |
 | PWA | vite-plugin-pwa (`registerType: 'autoUpdate'`) |
-| 스타일 | CSS Modules + CSS 변수 토큰 (Tailwind 없음) |
+| 스타일 | **Tailwind CSS v4** (`@tailwindcss/vite`) + CSS 변수 토큰. CSS Modules 는 쓰지 않는다 (아래 "스타일 작성") |
 | 아이콘 | 자체 인라인 SVG (`src/components/icons`) |
 | 서체 | Pretendard Variable (`pretendard` 패키지의 dynamic-subset, `main.tsx` 에서 import). woff2 조각은 precache 하지 않고 서비스워커가 CacheFirst 로 보관 |
 | 차트 라이브러리 | 없음. 게이지는 직접 만든 SVG |
@@ -266,7 +266,8 @@ datetime-local 은 `step` 을 줘도 브라우저마다 분 칸을 그대로 보
 `--ink-2` 와 같은 값이다 (이름은 호출부 호환을 위해 남겨 둠). Alternative(`--ink-4`) 는 비활성·탭 라벨처럼
 읽지 않아도 되는 글자에만 쓴다.
 
-CSS 에 색을 하드코딩하지 않는다. 전부 `tokens.css` 의 변수를 쓴다
+색을 하드코딩하지 않는다. 전부 `tokens.css` 의 변수이고, Tailwind 색 이름(`bg-brand`, `text-ink-2`,
+`border-line` …)으로 연결돼 있다. 기본 팔레트(`bg-gray-100` 등)는 꺼 두었다
 (반투명 잉크·트랙 색까지 토큰으로 있다).
 
 ### 컬러 버튼 위 텍스트는 흰색이 아니라 다크다
@@ -292,22 +293,41 @@ CSS 에 색을 하드코딩하지 않는다. 전부 `tokens.css` 의 변수를 �
 
 | 규칙 | 내용 |
 |---|---|
-| 글자 크기 | `--fs-*` 는 **WDS 타입 스케일**(32 / 24 / 20 / 18 / 17 / 16 / 15 / 14 / 13 / 12) + 숫자 4단계가 전부. CSS 에 px 을 직접 쓰지 않는다 |
-| 줄 높이·자간 | 크기마다 짝이 되는 `--lh-*` / `--ls-*` 를 같이 쓴다 (WDS 값). 예외는 게이지 숫자의 `line-height: 1` 하나뿐 |
-| 간격 | `--sp-1`~`--sp-9` (**4px 그리드**). 3px 이하만 선·미세조정용으로 허용. WDS 컴포넌트 내부 여백(뱃지 6·5, 버튼 9·7, 칩 14)은 `--wds-*` 토큰으로만 쓴다 |
-| 높이 | `--control-*`, `--row-h`, `--topbar-h` 등 전부 4의 배수 |
-| 색 | 전부 토큰. 반투명 잉크·트랙까지 토큰이 있다 |
+| 글자 크기 | `text-hero` / `display` / `title` / `headline` / `section` / `body-lg` / `body` / `body-sm` / `caption` / `micro` (**WDS 타입 스케일** 32 / 24 / 20 / 18 / 17 / 16 / 15 / 14 / 13 / 12) + 숫자 `text-num-*` 4단계가 전부. `text-[15px]` 같은 임의 값을 쓰지 않는다 |
+| 줄 높이·자간 | `text-*` 유틸이 **WDS 줄높이·자간을 함께** 건다. 여러 줄 문단만 `leading-reading` 을 덧붙인다 |
+| 간격 | Tailwind 기본 스케일 (`1` = 0.25rem = **4px 그리드**). `0.5`(2px)·`px`(1px) 는 선·미세조정용. WDS 컴포넌트 내부 여백(뱃지 `py-1.25`·`px-1.5`, 버튼 `py-2.25`·`py-1.75`, 칩 `px-3.5`)은 `components/ui` 안에서만 쓴다 |
+| 화면 레이아웃 값 | `px-(--gutter)`, `pt-(--page-top)`, `py-(--section-y)` 처럼 토큰을 괄호로 참조한다 |
+| 길이 단위 | 토큰은 전부 rem. 클래스 안에 `[12px]` 같은 px 임의 값을 쓰지 않는다 |
+| 색 | 전부 토큰 (위 표). 반투명 잉크는 `bg-(--ink-alpha-6)` 처럼 변수로 |
 
 검사 방법:
 
 ```bash
-# 하드코딩 font-size / line-height 가 남아 있는지
-find src -name '*.css' ! -name tokens.css -print0 | xargs -0 grep -n 'font-size: [0-9]'
+# 클래스 안의 px 임의 값 (max(0px, …) 같은 0 은 괜찮다)
+grep -rnoE "\[[^]]*[1-9][0-9]*px[^]]*\]" src --include='*.tsx'
 
-# 간격 속성의 4px 그리드 이탈
-find src -name '*.css' ! -name tokens.css -print0 | xargs -0 grep -hE '^\s*(padding|margin|gap)[^:]*:' \
-  | grep -oE '\b[0-9]+px' | grep -oE '^[0-9]+' | sort -nu | awk '$1 % 4 != 0 && $1 > 3'
+# 4px 그리드 밖 간격 (WDS 내부 여백 1.25 · 1.5 · 1.75 · 2.25 · 3.5 는 components/ui 에서만)
+grep -rhoE "\b-?(p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap)-[0-9]+\.[0-9]+\b" src --include='*.tsx' | sort | uniq -c
 ```
+
+### 스타일 작성 (Tailwind v4)
+
+설정 파일(`tailwind.config.*`)은 없다. **`src/styles/global.css` 의 `@theme` 이 전부다.**
+
+| 위치 | 하는 일 |
+|---|---|
+| `tokens.css` | 값의 원본 (`--brand`, `--fs-body`, `--sp-*`, `--gutter` …). Figma 변수와 1:1 |
+| `global.css` `@theme inline` | 토큰을 Tailwind 이름에 연결 (`--color-brand: var(--brand)`). 기본 팔레트·글자 크기·반경은 `initial` 로 지웠다 |
+| `global.css` `@theme static` | 이름이 Tailwind 와 겹치는 값(`--font-sans`, `--shadow-*`, `--ease-out`)과 키프레임·`animate-*` |
+| `global.css` `@layer base` | preflight 위에 앱 고유 규칙 (standalone 상태바 배경, 포커스 링, 길게 누르기 방지). **레이어 밖에 두면 유틸리티를 이겨 버린다** |
+
+- 브레이크포인트는 `frame:`(480px) 하나뿐이다. 앱 프레임이 가운데로 묶이는 기준.
+- 조건부 클래스는 `cn()`(`src/lib/cn.ts`) 으로 잇는다.
+- **같은 속성의 클래스를 두 개 붙이지 않는다.** `w-full` 과 `w-1/3` 이 함께 있으면 어느 쪽이 이길지는
+  CSS 안의 순서가 정하고 작성 순서는 상관없다. 컴포넌트가 기본값을 두고 호출부 `className` 으로 덮게
+  만들면 덮어지지 않는다 — 실제로 스켈레톤 막대 폭이 전부 100% 로 나왔다. 변형은 prop 으로 받아 분기한다.
+- 상태 스타일은 `aria-pressed:` · `aria-[current=page]:` · `data-[active=true]:` · `enabled:active:` 같은 변형으로 쓴다.
+- 클래스가 길면 컴포넌트 위에 상수(`const CHIP = '...'`)로 빼고 이유를 주석으로 남긴다.
 
 ### 아이콘은 lucide-react 를 쓴다
 
@@ -458,7 +478,7 @@ idx:   0     1    2    3    4
 2. **`gap` 대신 타일마다 `margin-right` 를 준다.**
    flex `gap` 은 마지막 타일 뒤에 안 붙어서 한 벌(588px)과 전체의 절반(582px)이
    **6px 어긋나 한 바퀴마다 튄다.** margin 을 쓰면 모든 타일이 똑같이 84px 를 차지해 정확히 맞는다.
-   같은 이유로 **애니메이션되는 `.tileRow` 에 padding 을 주면 안 된다** (`-50%` 기준 폭이 달라진다).
+   같은 이유로 **애니메이션되는 타일 줄(`animate-marquee`)에 padding 을 주면 안 된다** (`-50%` 기준 폭이 달라진다).
 
 손을 올리면(`:hover`/`:active`) 멈춰서 읽을 수 있고,
 `prefers-reduced-motion` 이면 흐르지 않고 직접 스크롤하게 둔다.
@@ -570,9 +590,9 @@ AI 생성물 특유의 인상을 피한다.
 | 요소 | 쓰는 화면 |
 |---|---|
 | `TopBar` | 대부분 (상세·대시보드·리포트·가이드·내 정보 등 9개) |
-| `StoreListPage .topRow` | 메인 |
-| `AuthForm .brandBar` | 로그인 |
-| `SplashPage .page` | 스플래시 |
+| `StoreListPage` 의 이름 줄 | 메인 |
+| `LoginPage` / `SignupPage` 의 로고 줄 | 로그인 |
+| `SplashPage` 최상단 | 스플래시 |
 
 높이는 `calc(var(--topbar-h) + var(--safe-top))` 로 잡아야 노치 아래로 실제 56px 이 남는다.
 **TopBar 없는 화면을 새로 만들면 여기에 추가할 것.** 안 하면 콘텐츠가 노치에 가린다.
@@ -612,8 +632,8 @@ AI 생성물 특유의 인상을 피한다.
 `mix-blend-mode: multiply` 를 쓰면 안 된다 — 노란색끼리 곱해져 `#FA8B00` 주황으로 어두워진다.
 같은 이유로 옐로우 헤더 위의 `Wordmark` 는 `variant="bare"` 를 쓴다.
 
-**타이밍은 TSX 의 상수 두 개가 유일한 기준**이고, CSS 는 `--splash-hold` / `--splash-fade`
-변수로 그 값을 받는다. 시간을 바꿀 때 CSS 를 따로 고치지 않는다.
+**타이밍은 TSX 의 상수 두 개가 유일한 기준**이고, 클래스는 `--splash-hold` / `--splash-fade`
+변수로 그 값을 받는다 (`animate-[fade-out_var(--splash-fade)_…]`). 시간을 바꿀 때 클래스를 따로 고치지 않는다.
 
 | 상수 | 값 | 의미 |
 |---|---|---|
@@ -633,9 +653,9 @@ AI 생성물 특유의 인상을 피한다.
 body 배경을 직접 만지는 코드는 **반드시 `isStandalone()` 으로 감쌀 것.**
 브라우저에서 인라인 스타일로 덮으면 480px 이상에서 프레임 바깥 회색(`--bg-outside`)이 사라진다.
 
-페이드 아웃에서 **`.page` 를 `scale` 하면 안 된다.** 노란 배경이 448px 앱 프레임 밖으로
+페이드 아웃에서 **화면 최상단 요소를 `scale` 하면 안 된다.** 노란 배경이 448px 앱 프레임 밖으로
 삐져나온다 (프레임은 내용을 잘라내지 않는다). 배경은 투명도만 바꾸고,
-확대는 안쪽 `.stack` 에만 주어 `.page` 의 `overflow: hidden` 이 가두게 한다.
+확대(`recede`)는 안쪽 로고 묶음에만 주어 바깥의 `overflow-hidden` 이 가두게 한다.
 
 `prefers-reduced-motion` 이면 기다리지 않고 즉시 넘어간다.
 
@@ -653,7 +673,7 @@ body 배경을 직접 만지는 코드는 **반드시 `isStandalone()` 으로 �
   같은 시선 안에 넣어 한 번에 읽히게 하는 것으로 보완한 것이다. 밖으로 빼지 말 것.
 - 숫자는 Figma 대로 대시보드 40(WDS Display 2), 리포트 축소판 36(Display 3).
 - 게이지 안 텍스트 블록(캡션+점수+pill)은 링 안쪽에 **캡션 위 여유가 5px 밖에 없다.**
-  캡션 크기나 위 여백을 키우면 링을 침범한다. `top: 56%` 를 포함해 이 값들을 바꿀 땐 다시 계산할 것.
+  캡션 크기나 위 여백을 키우면 링을 침범한다. `top-[56%]` 를 포함해 이 값들을 바꿀 땐 다시 계산할 것.
 - 아크와 가운데 숫자가 **하나의 애니메이션 값**(`useAnimatedNumber`)을 공유한다.
   CSS transition 을 각각 걸면 미세한 타이밍 차이로 어긋난다.
 - 0/100 눈금 라벨은 밴드 바깥(반경 112)에 둔다.
