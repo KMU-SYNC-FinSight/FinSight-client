@@ -33,6 +33,7 @@ node scripts/build-logo-assets.mjs   # 로고·PWA 아이콘 재생성 (macOS)
 | PWA | vite-plugin-pwa (`registerType: 'autoUpdate'`) |
 | 스타일 | CSS Modules + CSS 변수 토큰 (Tailwind 없음) |
 | 아이콘 | 자체 인라인 SVG (`src/components/icons`) |
+| 서체 | Pretendard Variable (`pretendard` 패키지의 dynamic-subset, `main.tsx` 에서 import). woff2 조각은 precache 하지 않고 서비스워커가 CacheFirst 로 보관 |
 | 차트 라이브러리 | 없음. 게이지는 직접 만든 SVG |
 
 ---
@@ -160,10 +161,9 @@ axios 는 2xx 를 성공으로 보므로 문제없지만, 상태 코드를 직�
 
 그래서 `RecordedAtField` 는 datetime-local 한 칸이 아니라 **날짜 + 시(0~23) 두 칸**이다 —
 datetime-local 은 `step` 을 줘도 브라우저마다 분 칸을 그대로 보여준다.
-행 위에 투명한 native `input`/`select` 를 덮어 어디를 눌러도 OS 피커가 열리고,
-값 표시는 직접 그린다. 누른 행은 `.whenRow:focus-within` 으로 **배경만 흰색**이 된다
-(`TextField` 포커스와 같은 언어). **테두리 링을 쓰지 않는다** —
-카드가 `overflow: hidden` 이라 첫·마지막 행의 네모난 링이 둥근 모서리에 잘려 보인다.
+모양은 Figma `Upload/Recorded At Field` 대로 **WDS Select 두 개를 나란히**(달력 · 시계 아이콘) 둔다.
+각 칸 위에 투명한 native `input`/`select` 를 덮어 어디를 눌러도 OS 피커가 열리고,
+값 표시는 직접 그린다. 포커스는 `TextField` 와 같이 테두리가 `--ink` 로 진해진다.
 
 값은 파일을 고르면 `file.lastModified` 로 프리필하되 **사용자가 고칠 수 있게 둔다** —
 복사·편집된 파일은 수정 시각이 촬영 시각과 다르다.
@@ -251,19 +251,20 @@ datetime-local 은 `step` 을 줘도 브라우저마다 분 칸을 그대로 보
 | 토큰 | 값 | 용도 | 흰 배경 대비 |
 |---|---|---|---|
 | `--brand` | `#FDBC03` | 헤더, 히어로 카드, 게이지 아크, 선택된 칩 | — |
-| `--brand-wash` / `--brand-dim` | `#FFF8E6` / `#FFE9AE` | 아이콘 타일 / 뱃지 배경 | — |
-| `--brand-ink` | `#7A5600` | 옐로우 계열 배경 위 텍스트 | — |
-| `--ink` | `#191F28` | 제목, 기본 버튼 배경 | 16.6:1 AAA |
-| `--ink-2` | `#4E5968` | 본문 보조 | 7.1:1 AAA |
-| `--ink-3` | `#6B7684` | 캡션 | 4.6:1 AA |
-| `--ink-4` | `#8B95A1` | 보조·비활성 | 3.0:1 (큰 글씨 전용) |
-| `--ink-5` | `#B0B8C1` | 플레이스홀더 (장식용, **본문 금지**) | 2.0:1 |
-| `--bg` / `--bg-sunken` | `#FFFFFF` / `#F2F4F6` | 카드 / 섹션 구분·입력 필드 | — |
-| `--line` / `--line-strong` | `#E5E8EB` / `#D1D6DB` | 구분선 / 강한 테두리 | — |
+| `--brand-wash` / `--brand-dim` | `#FFF8E6` / `#FFE9AE` | 아이콘 타일·고지 박스 / 기관 타일 | — |
+| `--brand-ink` | `#654600` | 옐로우 계열 배경 위 텍스트 (Brand/Ink) | — |
+| `--ink` | `#171719` | 제목, 기본 버튼 배경 (WDS Label/Normal) | AAA |
+| `--ink-2` / `--ink-3` | `rgba(46,47,51,.88)` | 본문 보조·캡션 (Label/Neutral) | ≈ 8:1 |
+| `--ink-4` | `rgba(55,56,60,.61)` | 비활성·탭 라벨 (Label/Alternative) | ≈ 3.7:1 (큰 글씨 전용) |
+| `--ink-5` | `rgba(55,56,60,.28)` | 플레이스홀더 (Label/Assistive, **본문 금지**) | — |
+| `--bg` / `--bg-alt` | `#FFFFFF` / `#F7F7F8` | 카드 / 업로드·지표 영역 바탕 (Background/Alternative) | — |
+| `--fill` / `--fill-alt` | `rgba(112,115,124,.08 / .05)` | 뱃지·보조 버튼 / 선택된 파일 필드 (Fill) | — |
+| `--line` / `--line-strong` / `--line-alt` | `rgba(112,115,124,.16 / .22 / .08)` | 카드·입력 테두리 / 구분선 / 행 구분선 | — |
 
-잉크 램프는 **toss.im 에서 실측한 뉴트럴 계단**을 채택한 것이다
-(추출 도구로 뽑은 뒤 검수해 고른 값. 원본 덤프는 타사 디자인 자산이라 저장소에 두지 않았다).
-`--ink-3` 는 예전 `#8B919C`(3.17:1, AA 미달)를 대체한 값이므로 되돌리지 말 것.
+뉴트럴은 **WDS(원티드 디자인 시스템) 시맨틱 색**을 그대로 쓴다. 기준은 Figma 의 WDS 변수다.
+**정보를 담은 글자는 Label/Neutral(`--ink-2`) 이상**을 쓴다. `--ink-3` 는 이 규칙 때문에
+`--ink-2` 와 같은 값이다 (이름은 호출부 호환을 위해 남겨 둠). Alternative(`--ink-4`) 는 비활성·탭 라벨처럼
+읽지 않아도 되는 글자에만 쓴다.
 
 CSS 에 색을 하드코딩하지 않는다. 전부 `tokens.css` 의 변수를 쓴다
 (반투명 잉크·트랙 색까지 토큰으로 있다).
@@ -276,7 +277,7 @@ CSS 에 색을 하드코딩하지 않는다. 전부 `tokens.css` 의 변수를 �
 | 조합 | 대비 |
 |---|---|
 | 흰 글씨 on `#FDBC03` | **1.70:1** 실패 |
-| `--on-brand` (`#191F28`) on `#FDBC03` | **8.92:1** AAA |
+| `--on-brand` (`#171719`) on `#FDBC03` | **9.1:1** AAA |
 
 참고로 추출 리포트는 토스 자신의 버튼(`#F9FAFB` on `#3182F6`)도 3.55:1 FAIL 로 잡았다.
 
@@ -291,9 +292,9 @@ CSS 에 색을 하드코딩하지 않는다. 전부 `tokens.css` 의 변수를 �
 
 | 규칙 | 내용 |
 |---|---|
-| 글자 크기 | `--fs-*` **7단계 + 숫자 3단계**가 전부. CSS 에 px 을 직접 쓰지 않는다 |
-| 줄 높이 | `--lh-*` 6단계. 예외는 게이지 숫자의 `line-height: 1` 하나뿐 |
-| 간격 | `--sp-1`~`--sp-9` (**4px 그리드**). 3px 이하만 선·미세조정용으로 허용 |
+| 글자 크기 | `--fs-*` 는 **WDS 타입 스케일**(32 / 24 / 20 / 18 / 17 / 16 / 15 / 14 / 13 / 12) + 숫자 4단계가 전부. CSS 에 px 을 직접 쓰지 않는다 |
+| 줄 높이·자간 | 크기마다 짝이 되는 `--lh-*` / `--ls-*` 를 같이 쓴다 (WDS 값). 예외는 게이지 숫자의 `line-height: 1` 하나뿐 |
+| 간격 | `--sp-1`~`--sp-9` (**4px 그리드**). 3px 이하만 선·미세조정용으로 허용. WDS 컴포넌트 내부 여백(뱃지 6·5, 버튼 9·7, 칩 14)은 `--wds-*` 토큰으로만 쓴다 |
 | 높이 | `--control-*`, `--row-h`, `--topbar-h` 등 전부 4의 배수 |
 | 색 | 전부 토큰. 반투명 잉크·트랙까지 토큰이 있다 |
 
@@ -498,6 +499,27 @@ idx:   0     1    2    3    4
 | `RISK` | `#D93025` 레드 | 위험 |
 | 그 외 / 없음 | `#8B9096` 그레이 | 원문 그대로 (라벨 없으면 "측정 전") |
 
+### WDS 컴포넌트 매핑 (Figma 가 기준)
+
+Figma 파일 `DkwOvA9L0zI6McXN2ulIBS` 의 Components 페이지 "README · WDS 매핑" 을 따른다.
+WDS 가 있는 자리는 WDS 스펙대로, 없는 자리(탑바·탭바·게이지·매장 카드·프로모·지표 카드·업로드 단계·시트)는 로컬 컴포넌트다.
+
+| 코드 | WDS | 요점 |
+|---|---|---|
+| `Button` primary | Solid/Primary, 채움만 `--ink` | Large 48 · r12 · 16/600, Medium 40 · r10 · 15/600 |
+| `Button` brand / secondary / tonal | 브랜드 채움 / Outlined·Assistive / Solid·Assistive | 보조 버튼은 weight 500 |
+| `TextField` | Textfield | 흰 바탕 + `--line` 테두리 + Xsmall 그림자, 오류는 negative 28% 테두리 + 채운 느낌표 |
+| `ChipSelect` | Chip | 40 · r10 · 15/500, 선택은 브랜드 채움 |
+| `Badge` | Content Badge | **배경은 톤과 관계없이 `--fill`**, 글자색만 톤을 따른다. md = Small, lg = Medium |
+| `NoticeBox` | (로컬) Feedback/Notice Box | brand = 리포트 고지, neutral = 가이드 고지, danger = 서버 오류, warning = 미리보기 불가·제외된 행 |
+| `RecordedAtField` | Select × 2 | 위 "recordedAt" 참고 |
+| `ListRow` | List Cell | 아이콘 24 (타일 없음), 제목 16 Regular |
+| `PageFooter` | Action Area | 패딩 20, 위 테두리 없음 |
+
+화면 안의 인라인 오류·경고 문단은 직접 그리지 말고 `NoticeBox` 를 쓴다.
+
+**비밀번호 보기 버튼은 Figma 에 없지만 남겨 두었다** — 빼면 기능이 줄어든다.
+
 ### 금지 사항
 
 AI 생성물 특유의 인상을 피한다.
@@ -629,6 +651,7 @@ body 배경을 직접 만지는 코드는 **반드시 `isStandalone()` 으로 �
   대신 **등급 pill 을 게이지 안, 점수 바로 아래**에 둔다. 아크가 브랜드색이면
   화면에서 가장 큰 시각 요소가 아무 정보도 나르지 않게 되는데, 등급을 점수와
   같은 시선 안에 넣어 한 번에 읽히게 하는 것으로 보완한 것이다. 밖으로 빼지 말 것.
+- 숫자는 Figma 대로 대시보드 40(WDS Display 2), 리포트 축소판 36(Display 3).
 - 게이지 안 텍스트 블록(캡션+점수+pill)은 링 안쪽에 **캡션 위 여유가 5px 밖에 없다.**
   캡션 크기나 위 여백을 키우면 링을 침범한다. `top: 56%` 를 포함해 이 값들을 바꿀 땐 다시 계산할 것.
 - 아크와 가운데 숫자가 **하나의 애니메이션 값**(`useAnimatedNumber`)을 공유한다.
