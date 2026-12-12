@@ -1,9 +1,6 @@
-import type { CSSProperties } from 'react'
 import { cn } from '@/lib/cn'
 
 interface WordmarkProps {
-  /** 로고 마크 한 변의 크기(px 기준 숫자, rem 으로 바꿔 쓴다). 간격·글자 크기는 여기에 비례한다. */
-  size?: number
   /** 마크만 보여줄지 */
   markOnly?: boolean
   /**
@@ -16,37 +13,18 @@ interface WordmarkProps {
   variant?: 'tile' | 'bare'
 }
 
-const rem = (px: number) => `${px / 16}rem`
-
-export function Wordmark({ size = 28, markOnly = false, variant = 'tile' }: WordmarkProps) {
+/** 로고 마크(28) + "FinSight" 글자(18). 크기는 한 가지만 쓴다. */
+export function Wordmark({ markOnly = false, variant = 'tile' }: WordmarkProps) {
   return (
-    <span
-      className="inline-flex items-center gap-(--mark-gap)"
-      // 비율로 나온 값은 px 단위로 반올림한 뒤 rem 으로 넘긴다 (반 픽셀 글자 크기를 피한다)
-      style={
-        {
-          '--mark': rem(size),
-          '--mark-gap': rem(Math.round(size * 0.28)),
-          '--mark-radius': rem(size * 0.26),
-          '--mark-text': rem(Math.round(size * 0.643)),
-        } as CSSProperties
-      }
-    >
+    <span className="inline-flex items-center gap-2">
       <img
-        className={cn(
-          'block size-(--mark) shrink-0',
-          variant === 'tile' && 'rounded-(--mark-radius)',
-        )}
+        className={cn('block size-7 shrink-0', variant === 'tile' && 'rounded-sm')}
         src="/logo.png"
         alt=""
-        width={size}
-        height={size}
+        width={28}
+        height={28}
       />
-      {!markOnly && (
-        <span className="text-(length:--mark-text) leading-headline font-semibold tracking-(--ls-headline) text-ink">
-          FinSight
-        </span>
-      )}
+      {!markOnly && <span className="text-headline font-semibold text-ink">FinSight</span>}
       <span className="sr-only">FinSight</span>
     </span>
   )

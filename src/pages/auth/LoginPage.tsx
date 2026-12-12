@@ -80,7 +80,7 @@ export function LoginPage() {
   return (
     <div className="flex flex-auto flex-col">
       <div className="flex min-h-[calc(var(--topbar-h)+var(--safe-top))] items-center bg-surface px-(--gutter) pt-(--safe-top)">
-        <Wordmark size={28} />
+        <Wordmark />
       </div>
 
       <PageBody>
