@@ -67,9 +67,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div key={item.id} className={styles.toast} data-tone={item.tone}>
             <span className={styles.icon}>
               {item.tone === 'danger' ? (
-                <AlertIcon size={17} strokeWidth={2} />
+                <AlertIcon size={20} />
               ) : (
-                <CheckIcon size={17} strokeWidth={2.2} />
+                <CheckIcon size={20} />
               )}
             </span>
             {item.message}

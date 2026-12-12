@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { ChevronRightIcon } from '@/components/icons'
+import { CalendarIcon, ChevronDownIcon, ClockIcon } from '@/components/icons'
 import { datePartOf, hourPartOf, joinRecordedAt, maxHourOf, toDateValue } from '@/lib/datetime'
 import { formatDate } from '@/lib/format'
 import styles from './UploadPanel.module.css'
@@ -20,8 +20,8 @@ interface RecordedAtFieldProps {
  * 그래서 datetime-local 한 칸이 아니라 날짜 + 시(0~23) 두 칸으로 나눴다 —
  * datetime-local 은 `step` 을 줘도 브라우저마다 분 칸을 그대로 보여준다.
  *
- * 모양은 앱의 리스트 행(라벨 ─ 값 ›)을 따르고, 각 행 위에 투명한 native
- * input/select 를 덮어 어디를 눌러도 OS 기본 피커가 열리게 했다.
+ * 모양은 WDS Select 두 칸(달력 · 시계 아이콘)을 나란히 둔다 (Figma `Upload/Recorded At Field`).
+ * 각 칸 위에 투명한 native input/select 를 덮어 어디를 눌러도 OS 기본 피커가 열리게 했다.
  * 값 표시는 우리가 그리므로 native 위젯의 글자는 보이지 않는다.
  */
 export function RecordedAtField({
@@ -58,17 +58,20 @@ export function RecordedAtField({
     <div className={styles.when}>
       <p className={styles.whenLabel}>촬영 날짜와 시간</p>
 
-      <div className={styles.whenCard} data-invalid={Boolean(error)} data-disabled={disabled}>
-        <div className={styles.whenRow}>
-          <label className={styles.whenRowLabel} htmlFor={dateId}>
-            날짜
-          </label>
-          <span className={styles.whenValue} data-empty={!date} aria-hidden="true">
-            {date ? formatDate(date) : '선택'}
-            <span className={styles.whenChevron}>
-              <ChevronRightIcon size={16} strokeWidth={2} />
-            </span>
+      <div className={styles.whenSelects} data-disabled={disabled}>
+        <div className={styles.whenSelect} data-invalid={Boolean(error)}>
+          <span className={styles.whenLead} aria-hidden="true">
+            <CalendarIcon size={20} />
           </span>
+          <span className={styles.whenValue} data-empty={!date} aria-hidden="true">
+            {date ? formatDate(date) : '날짜 선택'}
+          </span>
+          <span className={styles.whenChevron} aria-hidden="true">
+            <ChevronDownIcon size={16} />
+          </span>
+          <label className="sr-only" htmlFor={dateId}>
+            촬영 날짜
+          </label>
           <input
             id={dateId}
             className={styles.whenInput}
@@ -77,7 +80,7 @@ export function RecordedAtField({
             max={today}
             disabled={disabled}
             onChange={(e) => handleDate(e.target.value)}
-            // 데스크톱 Chrome 은 달력 아이콘을 눌러야 열린다. 행 어디를 눌러도 열리게 한다.
+            // 데스크톱 Chrome 은 달력 아이콘을 눌러야 열린다. 칸 어디를 눌러도 열리게 한다.
             onClick={(e) => {
               try {
                 e.currentTarget.showPicker?.()
@@ -88,16 +91,19 @@ export function RecordedAtField({
           />
         </div>
 
-        <div className={styles.whenRow}>
-          <label className={styles.whenRowLabel} htmlFor={hourId}>
-            시간
-          </label>
-          <span className={styles.whenValue} data-empty={hour === null} aria-hidden="true">
-            {hour === null ? '선택' : `${hour}시`}
-            <span className={styles.whenChevron}>
-              <ChevronRightIcon size={16} strokeWidth={2} />
-            </span>
+        <div className={styles.whenSelect} data-invalid={Boolean(error)}>
+          <span className={styles.whenLead} aria-hidden="true">
+            <ClockIcon size={20} />
           </span>
+          <span className={styles.whenValue} data-empty={hour === null} aria-hidden="true">
+            {hour === null ? '시간 선택' : `${hour}시`}
+          </span>
+          <span className={styles.whenChevron} aria-hidden="true">
+            <ChevronDownIcon size={16} />
+          </span>
+          <label className="sr-only" htmlFor={hourId}>
+            촬영 시각
+          </label>
           <select
             id={hourId}
             className={styles.whenInput}

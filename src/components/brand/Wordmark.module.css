@@ -9,7 +9,8 @@
 }
 
 .text {
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-headline);
+  letter-spacing: var(--ls-headline);
   color: var(--ink);
 }

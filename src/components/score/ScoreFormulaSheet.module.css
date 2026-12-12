@@ -2,7 +2,7 @@
   padding-bottom: var(--sp-5);
   font-size: var(--fs-body-sm);
   line-height: var(--lh-body);
-  letter-spacing: var(--ls-body);
+  letter-spacing: var(--ls-body-sm);
   color: var(--ink-2);
 }
 
@@ -22,8 +22,9 @@
 
 .label {
   font-size: var(--fs-body-sm);
+  line-height: var(--lh-body-sm);
   font-weight: 600;
-  letter-spacing: var(--ls-body);
+  letter-spacing: var(--ls-body-sm);
   color: var(--ink);
 }
 
@@ -46,8 +47,9 @@
 .weight {
   min-width: var(--sp-8);
   font-size: var(--fs-caption);
-  font-weight: 700;
-  letter-spacing: var(--ls-body);
+  line-height: var(--lh-caption);
+  font-weight: 600;
+  letter-spacing: var(--ls-caption);
   color: var(--ink-2);
   text-align: right;
 }
@@ -60,7 +62,8 @@
   padding-top: var(--sp-4);
   border-top: 1px solid var(--line);
   font-size: var(--fs-body);
-  font-weight: 700;
+  line-height: var(--lh-body2);
+  font-weight: 600;
   letter-spacing: var(--ls-body);
   color: var(--ink);
 }
@@ -86,6 +89,6 @@
 .noteBody {
   font-size: var(--fs-caption);
   line-height: var(--lh-body);
-  letter-spacing: var(--ls-body);
+  letter-spacing: var(--ls-caption);
   color: var(--ink-2);
 }

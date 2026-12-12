@@ -23,9 +23,9 @@
 
 .heroTitle {
   font-size: var(--fs-display);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   line-height: var(--lh-display);
-  letter-spacing: -0.035em;
+  letter-spacing: var(--ls-display);
   color: var(--ink);
   white-space: pre-line;
 }
@@ -33,8 +33,9 @@
 .heroSub {
   margin-top: var(--sp-2);
   font-size: var(--fs-body-sm);
+  line-height: var(--lh-body-sm);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--ls-body-sm);
   color: var(--brand-ink);
 }
 
@@ -120,8 +121,8 @@
 .tileMark {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: var(--tile-l);
+  height: var(--tile-l);
   border-radius: var(--r-xl);
   background: var(--bg);
   box-shadow: var(--shadow-card);
@@ -129,8 +130,9 @@
 
 .tileLabel {
   font-size: var(--fs-micro);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  line-height: var(--lh-micro);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-micro);
   color: var(--ink-2);
   text-align: center;
   white-space: nowrap;
@@ -141,25 +143,26 @@
   padding: var(--sp-8) var(--gutter) 0;
 }
 
+/* Badge/Tone Brand · Small */
 .sectionKicker {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-1);
   margin-bottom: var(--sp-3);
-  padding: var(--sp-1) var(--sp-3);
-  border-radius: var(--r-pill);
-  background: var(--brand-dim);
+  padding: var(--sp-1) var(--wds-badge-sm-x);
+  border-radius: var(--r-badge);
+  background: var(--fill);
   font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  line-height: var(--lh-micro);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-micro);
   color: var(--brand-ink);
 }
 
 .sectionTitle {
   font-size: var(--fs-title);
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--lh-title);
-  letter-spacing: -0.03em;
+  letter-spacing: var(--ls-title);
   color: var(--ink);
   white-space: pre-line;
 }
@@ -167,8 +170,8 @@
 .sectionDesc {
   margin-top: var(--sp-3);
   font-size: var(--fs-body);
-  line-height: var(--lh-relaxed);
-  letter-spacing: -0.01em;
+  line-height: var(--lh-body2);
+  letter-spacing: var(--ls-body);
   color: var(--ink-2);
 }
 
@@ -177,7 +180,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  margin-top: var(--sp-5);
+  margin-top: var(--sp-7);
 }
 
 .step {
@@ -210,8 +213,9 @@
 .stepTitle {
   display: block;
   font-size: var(--fs-body);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  line-height: var(--lh-body2);
+  font-weight: 600;
+  letter-spacing: var(--ls-body);
   color: var(--ink);
 }
 
@@ -219,26 +223,12 @@
   display: block;
   margin-top: var(--sp-1);
   font-size: var(--fs-caption);
-  line-height: var(--lh-body);
-  color: var(--ink-3);
-}
-
-/* ── 고지 ── */
-.notice {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2);
-  margin: var(--sp-8) var(--gutter) 0;
-  padding: var(--sp-4);
-  border-radius: var(--r-md);
-  background: var(--bg-sunken);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-relaxed);
+  letter-spacing: var(--ls-caption);
+  line-height: var(--lh-caption);
   color: var(--ink-2);
 }
 
-.noticeIcon {
-  flex-shrink: 0;
-  margin-top: 1px;
-  color: var(--ink-3);
+/* ── 고지 (Notice Box · Neutral) ── */
+.notice {
+  padding: var(--sp-8) var(--gutter) var(--sp-7);
 }

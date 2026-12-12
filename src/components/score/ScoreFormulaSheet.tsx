@@ -51,7 +51,7 @@ export function ScoreFormulaSheet({ open, onClose }: { open: boolean; onClose: (
 
       <div className={styles.note}>
         <span className={styles.noteIcon}>
-          <InfoIcon size={17} strokeWidth={1.9} />
+          <InfoIcon size={20} />
         </span>
         <p className={styles.noteBody}>
           데이터가 부족한 항목은 일단 배점의 {NEUTRAL_RATIO * 100}%로 계산해요. 데이터가 쌓이면

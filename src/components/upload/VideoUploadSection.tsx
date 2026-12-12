@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toApiError } from '@/api/client'
 import { uploadVideo } from '@/api/uploads'
-import { AlertIcon, VideoIcon } from '@/components/icons'
+import { VideoIcon } from '@/components/icons'
 import { Button } from '@/components/ui/Button'
 import { queryKeys } from '@/hooks/queries'
 import { useUploadPolling } from '@/hooks/useUploadPolling'
@@ -12,6 +12,7 @@ import { FilePickField, UploadProgress } from './FilePickField'
 import { RecordedAtField } from './RecordedAtField'
 import { UploadStepper } from './UploadStepper'
 import { VideoPreview } from './VideoPreview'
+import { NoticeBox } from '@/components/ui/NoticeBox'
 import styles from './UploadPanel.module.css'
 
 /** 영상 파일 상한. 서버 제한을 모르지만 브라우저에서 미리 막아 헛된 전송을 줄인다. */
@@ -84,7 +85,7 @@ export function VideoUploadSection({ storeId }: { storeId: number }) {
         <>
           <FilePickField
             accept="video/*"
-            icon={<VideoIcon size={20} strokeWidth={1.8} />}
+            icon={<VideoIcon size={20} />}
             placeholder="영상 파일 선택"
             hint="mp4, mov · 500MB까지"
             file={file}
@@ -109,12 +110,7 @@ export function VideoUploadSection({ storeId }: { storeId: number }) {
           {isTransferring && percent > 0 && <UploadProgress percent={percent} />}
 
           {(sizeError || uploadError) && (
-            <p className={styles.error} role="alert">
-              <span className={styles.errorIcon}>
-                <AlertIcon size={16} strokeWidth={2} />
-              </span>
-              {sizeError ?? uploadError}
-            </p>
+            <NoticeBox tone="danger">{sizeError ?? uploadError}</NoticeBox>
           )}
 
           <Button

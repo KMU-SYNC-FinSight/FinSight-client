@@ -24,7 +24,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
   return (
     <div className={styles.center}>
       {icon && <span className={styles.iconWrap}>{icon}</span>}
-      <div>
+      <div className={styles.texts}>
         <p className={styles.title}>{title}</p>
         {description && <p className={styles.desc}>{description}</p>}
       </div>
@@ -43,9 +43,9 @@ export function ErrorState({ title = '불러오지 못했어요', message, onRet
   return (
     <div className={styles.center} role="alert">
       <span className={styles.iconWrap} data-tone="danger">
-        <AlertIcon size={26} strokeWidth={1.9} />
+        <AlertIcon size={32} />
       </span>
-      <div>
+      <div className={styles.texts}>
         <p className={styles.title}>{title}</p>
         <p className={styles.desc}>{message}</p>
       </div>

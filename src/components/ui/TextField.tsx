@@ -1,4 +1,5 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { AlertFilledIcon } from '@/components/icons'
 import styles from './TextField.module.css'
 
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'children'> {
@@ -10,6 +11,10 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'ch
   /** 입력 길이 카운터를 보여줄 최대 글자 수 */
   counterMax?: number
   suffix?: ReactNode
+  /** 입력 앞 장식 아이콘 (WDS Select 의 Leading Content) */
+  leading?: ReactNode
+  /** 입력 뒤 장식 아이콘 (WDS Select 의 Chevron Down). 클릭은 입력으로 통과한다. */
+  trailing?: ReactNode
 }
 
 export function TextField({
@@ -18,6 +23,8 @@ export function TextField({
   hint,
   counterMax,
   suffix,
+  leading,
+  trailing,
   id: idProp,
   value,
   ...rest
@@ -33,22 +40,41 @@ export function TextField({
         {label}
       </label>
       <div className={styles.inputWrap}>
+        {leading && (
+          <span className={styles.leading} aria-hidden="true">
+            {leading}
+          </span>
+        )}
         <input
           id={id}
           className={styles.input}
           data-invalid={Boolean(error)}
           data-has-suffix={Boolean(suffix)}
+          data-has-leading={Boolean(leading)}
+          data-has-trailing={Boolean(trailing)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? describedById : undefined}
           value={value}
           {...rest}
         />
         {suffix}
+        {trailing && !error && (
+          <span className={styles.trailing} aria-hidden="true">
+            {trailing}
+          </span>
+        )}
+        {error && !suffix && (
+          <span className={styles.invalidIcon} aria-hidden="true">
+            <AlertFilledIcon size={24} />
+          </span>
+        )}
       </div>
       <div className={styles.footer}>
-        <span id={describedById} className={error ? styles.error : styles.hint}>
-          {error || hint}
-        </span>
+        {(error || hint) && (
+          <span id={describedById} className={error ? styles.error : styles.hint}>
+            {error || hint}
+          </span>
+        )}
         {counterMax !== undefined && (
           <span className={styles.counter}>
             {length}/{counterMax}

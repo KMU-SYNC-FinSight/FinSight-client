@@ -33,13 +33,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  padding: var(--sp-3) var(--gutter) calc(var(--sp-4) + env(safe-area-inset-bottom));
+  /* WDS Action Area — 위아래 20, 구분선 없이 흰 면 */
+  padding: var(--sp-5) var(--gutter) calc(var(--sp-5) + env(safe-area-inset-bottom));
   background: var(--bg);
-  border-top: 1px solid var(--line);
 }
 
 .footer[data-with-tabbar='true'] {
-  padding-bottom: var(--sp-3);
+  padding-bottom: var(--sp-5);
   bottom: 0;
 }
 
@@ -52,7 +52,7 @@
   font-size: var(--fs-display);
   font-weight: 700;
   line-height: var(--lh-display);
-  letter-spacing: -0.035em;
+  letter-spacing: var(--ls-display);
   color: var(--ink);
   white-space: pre-line;
 }
@@ -60,7 +60,7 @@
 .headlineDesc {
   margin-top: var(--sp-3);
   font-size: var(--fs-body);
-  line-height: var(--lh-body);
-  letter-spacing: -0.01em;
-  color: var(--ink-3);
+  line-height: var(--lh-body2);
+  letter-spacing: var(--ls-body);
+  color: var(--ink-2);
 }

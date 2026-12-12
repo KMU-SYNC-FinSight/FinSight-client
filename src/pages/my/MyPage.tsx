@@ -97,7 +97,7 @@ export function MyPage() {
             {/* 메인의 소개 카드를 닫아도 사용 방법에 다시 들어올 수 있어야 한다. */}
             <nav className={styles.links}>
               <ListRow
-                icon={<InfoIcon size={19} strokeWidth={1.8} />}
+                icon={<InfoIcon size={24} />}
                 title="사용 방법"
                 description="점수를 만드는 방법과 쓰이는 곳"
                 to={PATHS.guide}
@@ -105,8 +105,8 @@ export function MyPage() {
             </nav>
 
             <div className={styles.actions}>
-              <Button variant="secondary" size="md" onClick={handleLogout}>
-                <LogoutIcon size={18} strokeWidth={1.9} />
+              <Button variant="secondary" onClick={handleLogout}>
+                <LogoutIcon size={20} />
                 로그아웃
               </Button>
             </div>

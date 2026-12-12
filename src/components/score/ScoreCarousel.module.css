@@ -40,9 +40,10 @@
   align-items: center;
   gap: var(--sp-2);
   font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--ink-3);
+  line-height: var(--lh-micro);
+  font-weight: 600;
+  letter-spacing: var(--ls-micro);
+  color: var(--ink-2);
 }
 
 .cardIndex {
@@ -51,9 +52,11 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--bg-sunken);
+  background: var(--fill);
   font-size: var(--fs-micro);
-  font-weight: 700;
+  line-height: var(--lh-micro);
+  letter-spacing: var(--ls-micro);
+  font-weight: 600;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -71,11 +74,11 @@
 .cardText {
   margin-top: var(--sp-3);
   font-size: var(--fs-body);
-  line-height: var(--lh-relaxed);
-  letter-spacing: -0.015em;
+  line-height: var(--lh-body2);
+  letter-spacing: var(--ls-body);
   color: var(--ink);
-  /* 카드마다 글 길이가 달라도 높이가 튀지 않게 최소 줄 수를 확보한다 */
-  min-height: 5.1em;
+  /* 카드마다 글 길이가 달라도 높이가 튀지 않게 세 줄을 확보한다 */
+  min-height: calc(3em * 1.467);
 }
 
 /* ── 도트 인디케이터 ── */
@@ -87,8 +90,9 @@
 }
 
 .dot {
-  width: 6px;
-  height: 6px;
+  /* Indicator/Dot: 비활성 8, 활성 20×8 */
+  width: var(--sp-2);
+  height: var(--sp-2);
   border-radius: 50%;
   background: var(--line-strong);
   transition:
@@ -97,7 +101,7 @@
 }
 
 .dot[aria-current='true'] {
-  width: 18px;
+  width: var(--sp-5);
   border-radius: var(--r-pill);
   background: var(--ink);
 }

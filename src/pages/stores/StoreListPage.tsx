@@ -68,7 +68,7 @@ export function StoreListPage() {
         </>
       ),
       cta: '사용 방법 보기',
-      icon: <TrendIcon size={26} strokeWidth={1.9} />,
+      icon: <TrendIcon size={24} />,
       onClick: () => navigate(PATHS.guide),
     },
     {
@@ -81,7 +81,7 @@ export function StoreListPage() {
         </>
       ),
       cta: hasStores ? '영상 올리러 가기' : '매장 등록하러 가기',
-      icon: <UploadIcon size={26} strokeWidth={1.9} />,
+      icon: <UploadIcon size={24} />,
       onClick: () =>
         navigate(primaryStoreId ? PATHS.storeDetail(primaryStoreId) : PATHS.storeNew),
     },
@@ -95,7 +95,7 @@ export function StoreListPage() {
         </>
       ),
       cta: hasStores ? '리포트 보기' : '매장 등록하러 가기',
-      icon: <DocumentIcon size={26} strokeWidth={1.9} />,
+      icon: <DocumentIcon size={24} />,
       onClick: () => navigate(primaryStoreId ? PATHS.report(primaryStoreId) : PATHS.storeNew),
     },
   ]
@@ -107,7 +107,7 @@ export function StoreListPage() {
         <button type="button" className={styles.identity} onClick={() => navigate(PATHS.my)}>
           <span className={styles.identityName}>{name ? `${name}님` : '내 정보'}</span>
           <span className={styles.identityChevron}>
-            <ChevronRightIcon size={20} strokeWidth={2.2} />
+            <ChevronRightIcon size={20} />
           </span>
         </button>
       </header>
@@ -126,12 +126,12 @@ export function StoreListPage() {
 
       {stores && stores.length === 0 && (
         <EmptyState
-          icon={<StoreIcon size={26} strokeWidth={1.8} />}
+          icon={<StoreIcon size={32} />}
           title="아직 등록한 매장이 없어요"
           description="매장을 등록하고 영상과 매출을 올리면 운영 점수를 알려드려요"
           action={
             <Button variant="brand" size="md" inline onClick={goToCreate}>
-              <PlusIcon size={18} strokeWidth={2} />첫 매장 등록하기
+              <PlusIcon size={16} />첫 매장 등록하기
             </Button>
           }
         />
@@ -145,8 +145,8 @@ export function StoreListPage() {
           <QuickMenu storeId={primaryStoreId} />
 
           <div className={styles.createArea}>
-            <Button variant="secondary" size="md" onClick={goToCreate}>
-              <PlusIcon size={18} strokeWidth={2} />
+            <Button variant="secondary" onClick={goToCreate}>
+              <PlusIcon size={20} />
               매장 등록하기
             </Button>
           </div>
@@ -236,13 +236,13 @@ function TodoRow({ store }: { store: StoreResponse }) {
       }}
     >
       <span className={styles.todoMark}>
-        <UploadIcon size={18} strokeWidth={1.9} />
+        <UploadIcon size={20} />
       </span>
       <span className={styles.todoBody}>
         <span className={styles.todoTitle}>{store.name}</span>
         <span className={styles.todoDesc}>데이터를 올리고 점수를 받아보세요</span>
       </span>
-      <ChevronRightIcon size={18} strokeWidth={2} />
+      <ChevronRightIcon size={20} />
     </button>
   )
 }
@@ -253,10 +253,10 @@ function QuickMenu({ storeId }: { storeId: number | null }) {
   if (storeId === null) return null
 
   const items = [
-    { label: '대시보드', icon: <ChartIcon size={20} strokeWidth={1.9} />, to: PATHS.dashboardOf(storeId) },
-    { label: '리포트', icon: <DocumentIcon size={20} strokeWidth={1.9} />, to: PATHS.report(storeId) },
-    { label: '데이터 올리기', icon: <UploadIcon size={20} strokeWidth={1.9} />, to: PATHS.storeDetail(storeId) },
-    { label: '사용 방법', icon: <InfoIcon size={20} strokeWidth={1.9} />, to: PATHS.guide },
+    { label: '대시보드', icon: <ChartIcon size={20} />, to: PATHS.dashboardOf(storeId) },
+    { label: '리포트', icon: <DocumentIcon size={20} />, to: PATHS.report(storeId) },
+    { label: '데이터 올리기', icon: <UploadIcon size={20} />, to: PATHS.storeDetail(storeId) },
+    { label: '사용 방법', icon: <InfoIcon size={20} />, to: PATHS.guide },
   ]
 
   return (
@@ -396,7 +396,7 @@ function StoreCarousel({
             onClick={() => step(-1)}
             aria-label="이전 매장"
           >
-            <ChevronLeftIcon size={18} strokeWidth={2.2} />
+            <ChevronLeftIcon size={20} />
           </button>
           <span className={styles.pagerLabel}>
             {active + 1} / {count}
@@ -407,7 +407,7 @@ function StoreCarousel({
             onClick={() => step(1)}
             aria-label="다음 매장"
           >
-            <ChevronRightIcon size={18} strokeWidth={2.2} />
+            <ChevronRightIcon size={20} />
           </button>
         </div>
       )}
@@ -487,7 +487,7 @@ function StoreCard({
       <dl className={styles.cardStats}>
         <div className={styles.cardStat}>
           <dt className={styles.cardStatLabel}>
-            <UserIcon size={13} strokeWidth={2} />
+            <UserIcon size={16} />
             방문객
           </dt>
           <dd className={`${styles.cardStatValue} num`}>
@@ -496,7 +496,7 @@ function StoreCard({
         </div>
         <div className={styles.cardStat}>
           <dt className={styles.cardStatLabel}>
-            <TrendIcon size={13} strokeWidth={2} />
+            <TrendIcon size={16} />
             매출
           </dt>
           <dd className={`${styles.cardStatValue} num`}>{formatCurrency(sales)}</dd>

@@ -25,27 +25,8 @@
   padding-inline: var(--gutter);
 }
 
-/* 서버가 돌려준 실패 사유 */
-.serverError {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2);
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-md);
-  background: var(--danger-bg);
-  color: var(--danger);
-  font-size: var(--fs-caption);
-  font-weight: 600;
-  line-height: var(--lh-caption);
-}
-
-.serverErrorIcon {
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
 .submitArea {
-  margin-top: var(--sp-3);
+  padding-top: var(--sp-1);
 }
 
 .divider {
@@ -55,6 +36,8 @@
   margin: var(--sp-7) var(--gutter) 0;
   color: var(--ink-4);
   font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
 }
 
 .divider::before,
@@ -62,7 +45,7 @@
   content: '';
   flex: 1 1 auto;
   height: 1px;
-  background: var(--line);
+  background: var(--line-strong);
 }
 
 .kakaoArea {
@@ -80,42 +63,56 @@
   justify-content: center;
   gap: var(--sp-2);
   width: 100%;
-  min-height: 56px;
+  min-height: var(--control-lg);
   padding-inline: var(--sp-5);
   border-radius: var(--r-md);
-  background: #fee500;
-  color: rgba(0, 0, 0, 0.85);
+  background: var(--kakao);
+  color: var(--kakao-label);
   font-size: var(--fs-body-lg);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  line-height: var(--lh-body-lg);
+  font-weight: 600;
+  letter-spacing: var(--ls-body-lg);
   transition: background-color 120ms ease-out;
 }
 
 .kakaoButton:active {
-  background: #f5da00;
+  background: color-mix(in srgb, var(--kakao) 88%, var(--ink));
 }
 
 .altAction {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-2);
+  gap: var(--sp-1);
   padding: var(--sp-7) var(--gutter) var(--sp-2);
   font-size: var(--fs-body-sm);
-  color: var(--ink-3);
+  line-height: var(--lh-body-sm);
+  letter-spacing: var(--ls-body-sm);
+  color: var(--ink-2);
 }
 
+/* WDS Button/Text */
 .altLink {
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-1) 0;
+  border-radius: var(--r-badge);
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body-lg);
+  letter-spacing: var(--ls-body-lg);
+  font-weight: var(--fw-semibold);
   color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+}
+
+.altLink:active {
+  background: var(--fill);
 }
 
 /* 회원가입 화면 하단 안내 */
 .notice {
   padding: var(--sp-1) var(--gutter) 0;
   font-size: var(--fs-caption);
-  line-height: var(--lh-relaxed);
-  color: var(--ink-4);
+  letter-spacing: var(--ls-caption);
+  line-height: var(--lh-caption);
+  color: var(--ink-2);
 }

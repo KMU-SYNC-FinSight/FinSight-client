@@ -17,7 +17,7 @@ interface WordmarkProps {
 
 export function Wordmark({ size = 28, markOnly = false, variant = 'tile' }: WordmarkProps) {
   return (
-    <span className={styles.wrap} style={{ gap: size * 0.28 }}>
+    <span className={styles.wrap} style={{ gap: Math.round(size * 0.28) }}>
       <img
         className={styles.mark}
         src="/logo.png"
@@ -27,7 +27,7 @@ export function Wordmark({ size = 28, markOnly = false, variant = 'tile' }: Word
         style={{ borderRadius: variant === 'tile' ? size * 0.26 : 0 }}
       />
       {!markOnly && (
-        <span className={styles.text} style={{ fontSize: size * 0.66 }}>
+        <span className={styles.text} style={{ fontSize: Math.round(size * 0.643) }}>
           FinSight
         </span>
       )}

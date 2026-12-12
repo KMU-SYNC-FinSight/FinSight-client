@@ -99,7 +99,7 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
             {title}
           </h2>
           <button type="button" className={styles.close} onClick={onClose} aria-label="닫기">
-            <CloseIcon size={20} strokeWidth={2} />
+            <CloseIcon size={20} />
           </button>
         </div>
         <div className={styles.body}>{children}</div>

@@ -1,68 +1,77 @@
 /*
- * FinSight 디자인 토큰
+ * FinSight 디자인 토큰 — WDS(Wanted Design System) 기준
  *
- * 레이아웃·타이포 리듬은 토스처럼 여백을 넉넉히 쓰고 제목을 크게,
- * 색은 KB 계열(로고 노란색 + 차콜)로 간다.
+ * Figma `DkwOvA9L0zI6McXN2ulIBS` 의 변수를 그대로 옮긴 값이다.
+ *   - 중립색(글자·배경·선·채움)  → WDS Semantic 변수 (Label/*, Background/*, Line/*, Fill/*)
+ *   - 브랜드·등급 상태색·카카오   → Figma 로컬 컬렉션 "FinSight"
+ *   - 간격·반경·크기             → Figma 로컬 컬렉션 "FinSight Layout"
+ *   - 글자                       → WDS 텍스트 스타일 (Pretendard)
  *
  * ── 규율 ──────────────────────────────────────
  * 1. CSS 에 색·글자크기·간격을 하드코딩하지 않는다. 전부 여기 변수를 쓴다.
- * 2. 길이 값은 4px 그리드에 붙인다. 스케일에 없는 값이 필요하면
- *    "왜 필요한지" 먼저 의심할 것 — 대개는 스케일 중 하나로 충분하다.
- * 3. 글자 크기는 아래 7단계 + 숫자 3단계가 전부다. 12.5px 같은 값은 만들지 않는다.
- *    (0.5px 차이는 아무도 못 알아보지만, 화면마다 다르면 리듬이 어긋나 보인다.)
- *
- * 잉크 램프는 toss.im 에서 실측한 뉴트럴 계단이다. 대비를 확인하고 고른 값이니 임의로 바꾸지 말 것.
+ * 2. 길이 값은 4px 그리드에 붙인다.
+ * 3. 글자 크기는 --fs-* 가 전부다. 크기마다 WDS 자간(--ls-*)·줄높이(--lh-*)가 짝으로 있다.
+ *    font-size 를 쓰면 같은 이름의 letter-spacing 을 함께 쓴다.
  */
 
 :root {
-  /* ══ 브랜드 ══
+  /* ══ 브랜드 (FinSight/Brand) ══
    * public/logo.png 에서 실측한 값. 스플래시·헤더가 이 값에 의존하므로 임의로 바꾸지 않는다. */
-  --brand: #fdbc03;
+  --brand: #fdbc03; /* Brand/Normal */
   --brand-strong: #e8ab00; /* 눌림 */
   --brand-dim: #ffe9ae; /* 뱃지 배경 */
-  --brand-wash: #fff8e6; /* 아이콘 타일 등 아주 연한 배경 */
-  /* 옐로우 계열 배경 위 보조 텍스트.
-   * #7A5600 은 --brand 위에서 3.92:1 로 AA 미달이라 한 단계 더 어둡게 잡았다.
-   * (--brand 5.09:1 / --brand-wash 8.16:1 / --brand-dim 7.21:1) */
-  --brand-ink: #654600;
-  /* 옐로우 카드 안에서 쓰는 반투명 흰 면 */
-  --on-brand-veil: rgba(255, 255, 255, 0.45);
+  --brand-wash: #fff8e6; /* Brand/Wash — 아이콘 타일·고지 박스 */
+  --brand-ink: #654600; /* Brand/Ink — 옐로우 계열 배경 위 글자 */
+  --on-brand-veil: rgba(255, 255, 255, 0.45); /* Brand/Veil */
 
-  /* ══ 잉크 (toss.im 실측 뉴트럴 램프) ══
-   * 괄호 안은 흰 배경 대비. --ink-3 는 예전 #8B919C(3.17:1, AA 미달) 대체값이다. */
-  --ink: #191f28; /* 제목           16.6:1 AAA */
-  --ink-pressed: #0f131a; /* 기본 버튼 눌림 */
-  --ink-2: #4e5968; /* 본문 보조       7.1:1 AAA */
-  --ink-3: #6b7684; /* 캡션          4.6:1 AA  */
-  --ink-4: #8b95a1; /* 보조·비활성     3.0:1 (큰 글씨 전용) */
-  --ink-5: #b0b8c1; /* 플레이스홀더 (장식용, 본문 금지) */
-  --on-ink: #ffffff;
-  --on-brand: #191f28; /* 옐로우 위 텍스트은 항상 다크 (흰 글씨는 1.7:1 로 안 읽힌다) */
+  /* ══ 글자 (WDS Label) ══
+   * 정보를 담은 글자는 --ink-2(Label/Neutral) 이상. --ink-4(Alternative)는 게이지 눈금·빈 값(—)·구분어에만,
+   * --ink-5(Assistive)는 placeholder 와 비활성에만 쓴다. */
+  --ink: #171719; /* Label/Normal */
+  --ink-pressed: #000000;
+  --ink-2: rgba(46, 47, 51, 0.88); /* Label/Neutral   ≈ 8:1 */
+  --ink-3: rgba(46, 47, 51, 0.88); /* 캡션도 Label/Neutral (README 대비 규칙) */
+  --ink-4: rgba(55, 56, 60, 0.61); /* Label/Alternative ≈ 3.7:1 */
+  --ink-5: rgba(55, 56, 60, 0.28); /* Label/Assistive */
+  --on-ink: #ffffff; /* Static/White */
+  --on-brand: #171719; /* 옐로우 위 글자는 항상 다크 (흰 글씨는 1.7:1) */
 
-  /* ══ 배경 / 선 ══ */
-  --bg: #ffffff;
-  --bg-sunken: #f2f4f6;
-  --bg-outside: #e5e8eb; /* 데스크톱에서 앱 프레임 바깥 */
-  --line: #e5e8eb;
-  --line-strong: #d1d6db;
-  --track: #eaedf0; /* 게이지·프로그레스 트랙 */
+  /* ══ 배경 / 선 / 채움 (WDS) ══ */
+  --bg: #ffffff; /* Background/Normal/Normal */
+  --bg-alt: #f7f7f8; /* Background/Normal/Alternative */
+  --bg-sunken: #f4f4f5; /* Fill/Normal 을 흰 배경 위에 합성한 불투명 값 (칩·보조 버튼) */
+  --bg-outside: #e1e2e4; /* 데스크톱에서 앱 프레임 바깥 */
+  --fill: rgba(112, 115, 124, 0.08); /* Fill/Normal */
+  --fill-alt: rgba(112, 115, 124, 0.05); /* Fill/Alternative */
+  --line: rgba(112, 115, 124, 0.16); /* Line/Normal/Neutral — 카드·입력 테두리 */
+  --line-strong: rgba(112, 115, 124, 0.22); /* Line/Normal/Normal — 구분선·보조 버튼 */
+  --line-alt: rgba(112, 115, 124, 0.08); /* Line/Normal/Alternative — 행 구분선 */
+  --track: #eaedf0; /* Gauge/Track */
+  --inverse-bg: #1b1c1e; /* Inverse/Background — 토스트 */
 
-  /* ══ 상태 ══ */
+  /* ══ 상태 (FinSight/Status) ══
+   * 원색은 아이콘·테두리·면에만, 글자는 *-ink 를 쓴다 (모두 4.5:1 이상). */
   --positive: #0b8a5b;
+  --positive-ink: #087a50;
   --positive-bg: #e7f5ef;
   --info: #1b64da;
   --info-bg: #e9f1fd;
   --warning: #ef6c1f; /* 브랜드 옐로우와 혼동되지 않도록 오렌지 */
+  --warning-ink: #c1400d;
   --warning-bg: #fdeee4;
-  --on-warning-bg: #c1400d; /* 연한 주황 위 텍스트 */
+  --on-warning-bg: var(--warning-ink);
   --danger: #d93025;
+  --danger-ink: #b3261e;
   --danger-bg: #fdecea;
+  --negative: #ff4242; /* WDS Status/Negative — 입력 오류 테두리 */
   --neutral: #8b95a1;
-  --neutral-bg: #f1f3f5;
+  --neutral-bg: var(--fill);
 
-  /* ══ 등급색 ══
-   * 게이지 아크는 브랜드색으로 통일하고, 등급 구분은 라벨 pill 이 담당한다.
-   * 옐로우가 주색이라 CAUTION 에 옐로우를 쓰면 브랜드색과 구분이 안 되므로 오렌지를 쓴다. */
+  /* ══ 카카오 (FinSight/Kakao) ══ */
+  --kakao: #fee500;
+  --kakao-label: rgba(0, 0, 0, 0.85);
+
+  /* ══ 등급색 ══ */
   --grade-very-stable: var(--positive);
   --grade-stable: var(--info);
   --grade-caution: var(--warning);
@@ -70,56 +79,84 @@
   --grade-unknown: var(--neutral);
 
   /* ══ 반투명 잉크 ══ */
-  --ink-alpha-6: rgba(25, 31, 40, 0.06);
-  --ink-alpha-16: rgba(25, 31, 40, 0.16);
-  --ink-alpha-18: rgba(25, 31, 40, 0.18);
+  --ink-alpha-6: rgba(23, 23, 25, 0.06);
+  --ink-alpha-16: rgba(23, 23, 25, 0.16);
+  --ink-alpha-18: rgba(23, 23, 25, 0.18);
+  --dimmer: rgba(23, 23, 25, 0.52); /* 바텀시트 뒤 (Opacity/52) */
 
-  /* ══════════════ 타이포 ══════════════
-   * 7단계. 이 밖의 크기는 쓰지 않는다.
-   * toss.im 실측 본문이 15px/400/line-height 20px 이었고 --fs-body 가 여기에 맞춰져 있다. */
-  --fs-display: 26px; /* 화면 제목 */
-  --fs-title: 20px; /* 큰 섹션 제목 */
-  --fs-section: 17px; /* 섹션·카드 제목 */
-  --fs-body-lg: 16px; /* 버튼·입력 */
-  --fs-body: 15px; /* 본문 */
-  --fs-body-sm: 14px; /* 보조 본문 */
-  --fs-caption: 13px; /* 캡션·라벨 */
-  --fs-micro: 12px; /* 최소 크기. 이보다 작게 쓰지 않는다 */
-  --fs-hero: 32px; /* 스플래시 워드마크 전용 */
+  /* ══════════════ 타이포 (WDS 텍스트 스타일) ══════════════
+   * 이름        WDS            크기 / 줄높이 / 자간
+   * display     Title 3        24 / 1.334 / -2.3%
+   * title       Heading 2      20 / 1.4   / -1.2%
+   * headline    Headline 1     18 / 1.445 / -0.2%
+   * section     Headline 2     17 / 1.412 / 0
+   * body-lg     Body 1         16 / 1.5   / 0.57%
+   * body        Body 2         15 / 1.467 / 0.96%
+   * body-sm     Label 1        14 / 1.429 / 1.45%
+   * caption     Label 2        13 / 1.385 / 1.94%
+   * micro       Caption 1      12 / 1.334 / 2.52%  — 짧은 라벨·뱃지 전용. 문장은 caption 이상
+   * hero        Title 1        32 / 1.375 / -2.53%
+   */
+  --fs-hero: 32px;
+  --fs-display: 24px;
+  --fs-title: 20px;
+  --fs-headline: 18px;
+  --fs-section: 17px;
+  --fs-body-lg: 16px;
+  --fs-body: 15px;
+  --fs-body-sm: 14px;
+  --fs-caption: 13px;
+  --fs-micro: 12px;
 
-  --lh-display: 1.36;
+  --lh-hero: 1.375;
+  --lh-display: 1.334;
   --lh-title: 1.4;
-  --lh-section: 1.45;
-  --lh-body: 1.6;
-  --lh-caption: 1.5;
+  --lh-headline: 1.445;
+  --lh-section: 1.412;
+  --lh-body-lg: 1.5;
+  --lh-body2: 1.467; /* Body 2 한 줄 */
+  --lh-body: 1.6; /* Body Reading — 여러 줄 문단 */
+  --lh-relaxed: 1.6;
+  --lh-body-sm: 1.429;
+  --lh-caption: 1.385;
+  --lh-micro: 1.334;
   --lh-tight: 1.2; /* 숫자·단문 */
 
-  /* 자간 — 한글은 큰 글씨일수록 좁혀야 뭉치지 않는다 */
-  --ls-display: -0.035em;
-  --ls-title: -0.03em;
-  --ls-section: -0.02em;
-  --ls-body: -0.01em;
+  --ls-hero: -0.0253em;
+  --ls-display: -0.023em;
+  --ls-title: -0.012em;
+  --ls-headline: -0.002em;
+  --ls-section: 0em;
+  --ls-body-lg: 0.0057em;
+  --ls-body: 0.0096em;
+  --ls-body-sm: 0.0145em;
+  --ls-caption: 0.0194em;
+  --ls-micro: 0.0252em;
 
-  /* 숫자 전용 (지표·점수) */
-  --fs-num-xl: 48px; /* 게이지 점수 */
-  --fs-num-lg: 36px; /* 게이지 축소판 */
+  /* 숫자 전용 (WDS Display 2 / Title 1 / Heading 2) */
+  --fs-num-xl: 40px; /* 게이지 점수 */
+  --fs-num-gauge-sm: 36px; /* 게이지 축소판 (WDS Display 3) */
+  --fs-num-lg: 32px; /* 매장 카드 점수 */
   --fs-num-md: 20px; /* 지표 값 */
+  --ls-num-xl: -0.0282em;
+  --ls-num-gauge-sm: -0.027em;
+  --ls-num-lg: -0.0253em;
+  --ls-num-md: -0.012em;
 
   /* 입력 필드는 16px 미만이면 iOS 에서 포커스 시 화면이 확대된다. 내리지 말 것. */
   --fs-input: var(--fs-body-lg);
 
-  /* 가중치 — 제목은 700 까지만. toss.im 실측 분포가 400 → 600 → 700 이고 800 은 없다.
-   * 한글은 800 에서 획이 뭉갠다. 예외는 게이지 숫자와 아바타 이니셜뿐. */
+  /* 가중치 — WDS 의 Bold 는 18px 이하에서 SemiBold(600), Title·Display 에서만 Bold(700). */
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
   --fw-bold: 700;
 
   --font-sans:
-    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic',
-    'Noto Sans KR', 'Segoe UI', Roboto, sans-serif;
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', Roboto, sans-serif;
 
-  /* ══════════════ 간격 (4px 그리드) ══════════════ */
+  /* ══════════════ 간격 (FinSight Layout/Space, 4px 그리드) ══════════════ */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -130,44 +167,57 @@
   --sp-8: 40px;
   --sp-9: 48px;
 
-  --gutter: var(--sp-5); /* 화면 좌우 기본 여백 */
-  --page-top: var(--sp-6); /* TopBar 아래 본문 시작 여백 */
-  --section-y: var(--sp-7); /* 섹션 위아래 여백 */
+  --gutter: var(--sp-5); /* Layout/Gutter */
+  --page-top: var(--sp-6); /* Layout/Page Top */
+  --section-y: var(--sp-7); /* Layout/Section Y */
+  --text-max: 280px; /* Layout/Text Max Width — 빈 상태 설명 */
 
   /* ══ 안전 영역 ══
    * 홈 화면 실행 시 콘텐츠가 상태바 아래까지 올라간다(black-translucent).
-   * 프레임이 아니라 **각 화면의 최상단 요소**가 이 값만큼 자기 배경으로 채워야
-   * 화면 색이 상태바까지 이어진다. 프레임에서 한 번에 칠하면 그 색만 띠로 남는다. */
+   * 프레임이 아니라 **각 화면의 최상단 요소**가 이 값만큼 자기 배경으로 채워야 한다. */
   --safe-top: env(safe-area-inset-top);
   --safe-bottom: env(safe-area-inset-bottom);
 
-  /* ══ 높이 (전부 4의 배수) ══ */
+  /* ══ 높이 (FinSight Layout/Size) ══ */
   --topbar-h: 56px;
   --tabbar-h: 60px;
-  --control-lg: 56px; /* 기본 버튼·입력 */
-  --control-md: 48px;
-  --control-sm: 40px;
-  --row-h: 64px; /* 리스트 행 */
-  --icon-tile: 40px;
+  --control-lg: 48px; /* WDS Button/Textfield Large */
+  --control-md: 40px; /* WDS Medium */
+  --control-sm: 32px; /* WDS Small */
+  --row-h: 64px;
+  --icon-tile: 40px; /* Size/Tile/M */
+  --tile-s: 32px;
 
-  /* ══ 반경 ══ (toss.im 실측 7/15/22/50 참고) */
+  /* WDS 컴포넌트 내부 여백 — 4px 그리드 밖이지만 WDS 스펙 그대로 둔다.
+   * 컴포넌트 CSS 에서만 쓰고, 화면 레이아웃 간격에는 쓰지 않는다. */
+  --wds-badge-sm-x: 6px; /* Content Badge Small 4·6 */
+  --wds-badge-md-y: 5px; /* Content Badge Medium 5·8 */
+  --wds-btn-gap: 6px; /* 버튼 아이콘-글자 */
+  --wds-btn-md-y: 9px; /* Button Medium 9·20 */
+  --wds-btn-sm-y: 7px; /* Button Small 7·14 */
+  --wds-chip-x: 14px; /* Chip / Button Small 좌우 */
+  --tile-l: 56px;
+  --avatar: 60px;
+
+  /* ══ 반경 (FinSight Layout/Radius) ══ */
+  --r-xs: 4px;
+  --r-badge: 6px; /* Content Badge Small */
   --r-sm: 8px;
   --r-md: 12px;
-  --r-lg: 20px;
+  --r-lg: 16px;
   --r-xl: 24px;
   --r-pill: 999px;
 
-  /* ══ 그림자 (절제) ══ */
-  --shadow-card: 0 1px 2px rgba(25, 31, 40, 0.04), 0 2px 10px rgba(25, 31, 40, 0.04);
-  --shadow-raised: 0 2px 6px rgba(25, 31, 40, 0.06), 0 8px 24px rgba(25, 31, 40, 0.07);
-  --shadow-bar: 0 -1px 0 var(--line);
-  --shadow-frame: 0 0 0 1px rgba(25, 31, 40, 0.05), 0 8px 40px rgba(25, 31, 40, 0.08);
+  /* ══ 그림자 (WDS Shadow/Normal) ══ */
+  --shadow-card: 0 1px 2px -1px rgba(23, 23, 23, 0.1); /* Xsmall */
+  --shadow-raised: 0 2px 8px rgba(23, 23, 23, 0.08), 0 1px 4px rgba(23, 23, 23, 0.06); /* Medium */
+  --shadow-bar: 0 -1px 0 var(--line-alt);
+  --shadow-frame: 0 0 0 1px rgba(23, 23, 25, 0.05), 0 8px 40px rgba(23, 23, 25, 0.08);
 
   /* ══ 앱 프레임 ══ */
   --frame-max: 448px;
 
-  /* ══ 모션 ══
-   * toss.im 에서 실측된 duration 은 100ms / 200ms 뿐이었다 (easing 은 추출 실패). */
+  /* ══ 모션 ══ */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 120ms;
   --dur-base: 200ms;

@@ -92,7 +92,7 @@ export function PromoCarousel({
               <span className={styles.desc}>{slide.desc}</span>
               <span className={styles.cta}>
                 {slide.cta}
-                <ChevronRightIcon size={14} strokeWidth={2.6} />
+                <ChevronRightIcon size={16} />
               </span>
             </span>
             <span className={styles.art} aria-hidden="true">
@@ -130,9 +130,9 @@ export function PromoCarousel({
               aria-pressed={!autoPlay}
             >
               {autoPlay ? (
-                <PauseIcon size={14} strokeWidth={2.6} />
+                <PauseIcon size={16} />
               ) : (
-                <PlayIcon size={14} strokeWidth={2.6} />
+                <PlayIcon size={16} />
               )}
             </button>
           )}
@@ -140,7 +140,7 @@ export function PromoCarousel({
       )}
 
       <button type="button" className={styles.close} onClick={onClose} aria-label="안내 닫기">
-        <CloseIcon size={18} strokeWidth={2} />
+        <CloseIcon size={20} />
       </button>
     </div>
   )

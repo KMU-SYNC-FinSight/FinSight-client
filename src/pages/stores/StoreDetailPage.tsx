@@ -58,7 +58,7 @@ export function StoreDetailPage() {
             <section className={styles.summary}>
               <div className={styles.summaryHead}>
                 <h2 className={styles.storeName}>{store.name}</h2>
-                <Badge tone="brand">{businessTypeLabel(store.businessType)}</Badge>
+                <Badge tone="brand" size="lg">{businessTypeLabel(store.businessType)}</Badge>
               </div>
 
               <dl className={styles.summaryMeta}>
@@ -83,13 +83,13 @@ export function StoreDetailPage() {
 
             <nav className={styles.shortcuts}>
               <ListRow
-                icon={<ChartIcon size={19} strokeWidth={1.8} />}
+                icon={<ChartIcon size={24} />}
                 title="대시보드"
                 description="운영 점수와 방문객·매출 보기"
                 to={PATHS.dashboardOf(store.storeId)}
               />
               <ListRow
-                icon={<DocumentIcon size={19} strokeWidth={1.8} />}
+                icon={<DocumentIcon size={24} />}
                 title="금융기관용 리포트"
                 description="금융기관에 보여줄 점수와 근거"
                 to={PATHS.report(store.storeId)}
@@ -100,7 +100,7 @@ export function StoreDetailPage() {
               <section className={styles.uploadBlock}>
                 <h3 className={styles.uploadTitle}>
                   <span className={styles.uploadTitleIcon}>
-                    <VideoIcon size={18} strokeWidth={1.9} />
+                    <VideoIcon size={20} />
                   </span>
                   매장 영상 올리기
                 </h3>
@@ -113,7 +113,7 @@ export function StoreDetailPage() {
               <section className={styles.uploadBlock}>
                 <h3 className={styles.uploadTitle}>
                   <span className={styles.uploadTitleIcon}>
-                    <TableIcon size={18} strokeWidth={1.9} />
+                    <TableIcon size={20} />
                   </span>
                   매출 파일 올리기
                 </h3>

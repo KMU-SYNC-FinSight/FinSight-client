@@ -4,9 +4,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toApiError } from '@/api/client'
 import { createStore } from '@/api/stores'
 import { BUSINESS_TYPES, type BusinessType } from '@/api/types'
-import { AlertIcon } from '@/components/icons'
 import { Headline, PageBody, PageFooter } from '@/components/layout/PageBody'
 import { TopBar } from '@/components/layout/TopBar'
+import { CalendarIcon, ChevronDownIcon } from '@/components/icons'
+import { NoticeBox } from '@/components/ui/NoticeBox'
 import { Button } from '@/components/ui/Button'
 import { ChipSelect } from '@/components/ui/ChipSelect'
 import { TextField } from '@/components/ui/TextField'
@@ -102,12 +103,7 @@ export function StoreCreatePage() {
             />
 
             {serverError && (
-              <p className={styles.serverError} role="alert">
-                <span className={styles.serverErrorIcon}>
-                  <AlertIcon size={17} strokeWidth={2} />
-                </span>
-                {serverError}
-              </p>
+              <NoticeBox tone="danger">{serverError}</NoticeBox>
             )}
 
             <div className={styles.fields}>
@@ -155,6 +151,8 @@ export function StoreCreatePage() {
               <TextField
                 label="개업일 (선택)"
                 type="date"
+                leading={<CalendarIcon size={20} />}
+                trailing={<ChevronDownIcon size={16} />}
                 value={openedAt}
                 error={openedAtError}
                 onChange={(e) => setOpenedAt(e.target.value)}

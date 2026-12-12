@@ -1,7 +1,7 @@
 /* 프레임 하단에 뜨는 짧은 알림. 탭바 위로 올라온다. */
 .viewport {
   position: fixed;
-  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-4));
   left: 50%;
   transform: translateX(-50%);
   z-index: 60;
@@ -18,17 +18,25 @@
   gap: var(--sp-2);
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-md);
-  background: var(--ink);
+  background: color-mix(in srgb, var(--inverse-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   color: var(--on-ink);
-  font-size: var(--fs-body-sm);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  box-shadow: 0 4px 16px var(--ink-alpha-18);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body2);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-body);
+  box-shadow: var(--shadow-raised);
   animation: toast-in 200ms var(--ease-out);
 }
 
-.toast[data-tone='danger'] {
-  background: var(--danger);
+/* WDS Toast 는 배경을 바꾸지 않고 아이콘 색으로 구분한다 */
+.toast[data-tone='danger'] .icon {
+  color: var(--negative);
+}
+
+.toast[data-tone='default'] .icon {
+  color: var(--brand);
 }
 
 .icon {

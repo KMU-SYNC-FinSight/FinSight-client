@@ -3,9 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { signup } from '@/api/auth'
 import { toApiError } from '@/api/client'
-import { AlertIcon } from '@/components/icons'
 import { Headline, PageBody } from '@/components/layout/PageBody'
 import { TopBar } from '@/components/layout/TopBar'
+import { NoticeBox } from '@/components/ui/NoticeBox'
 import { Button } from '@/components/ui/Button'
 import { TextField, usePasswordToggle } from '@/components/ui/TextField'
 import { useToast } from '@/components/ui/Toast'
@@ -71,12 +71,7 @@ export function SignupPage() {
 
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           {serverError && (
-            <p className={styles.serverError} role="alert">
-              <span className={styles.serverErrorIcon}>
-                <AlertIcon size={17} strokeWidth={2} />
-              </span>
-              {serverError}
-            </p>
+            <NoticeBox tone="danger">{serverError}</NoticeBox>
           )}
 
           <TextField

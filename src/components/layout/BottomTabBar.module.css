@@ -5,7 +5,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   background: var(--bg);
-  box-shadow: var(--shadow-bar);
+  border-top: 1px solid var(--line);
   /*
    * 홈 인디케이터 영역 확보. 단 인셋(iPhone 34px)을 그대로 두면 아이콘 아래에
    * 빈 흰 띠가 남아 탭바가 필요 이상으로 두꺼워 보인다. 8px 을 되돌려
@@ -24,7 +24,7 @@
   justify-content: flex-end;
   gap: 3px;
   min-height: var(--tabbar-h);
-  color: var(--ink-3);
+  color: var(--ink-4);
   transition: color 120ms ease-out;
 }
 
@@ -34,17 +34,22 @@
 
 .label {
   font-size: var(--fs-micro);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  line-height: var(--lh-micro);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-micro);
+}
+
+.tab[aria-current='page'] .label {
+  font-weight: var(--fw-semibold);
 }
 
 /* 활성 탭: 아이콘을 진하게 + 상단에 브랜드색 인디케이터 */
 .indicator {
   position: absolute;
   top: 0;
-  width: 26px;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
+  width: var(--sp-6);
+  height: var(--sp-1);
+  border-radius: 0 0 var(--r-pill) var(--r-pill);
   background: var(--brand);
 }
 

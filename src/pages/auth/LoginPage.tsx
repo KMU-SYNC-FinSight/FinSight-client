@@ -4,8 +4,8 @@ import { useMutation } from '@tanstack/react-query'
 import { login } from '@/api/auth'
 import { toApiError } from '@/api/client'
 import { Wordmark } from '@/components/brand/Wordmark'
-import { AlertIcon } from '@/components/icons'
 import { Headline, PageBody } from '@/components/layout/PageBody'
+import { NoticeBox } from '@/components/ui/NoticeBox'
 import { Button } from '@/components/ui/Button'
 import { TextField, usePasswordToggle } from '@/components/ui/TextField'
 import { useToast } from '@/components/ui/Toast'
@@ -81,7 +81,7 @@ export function LoginPage() {
   return (
     <div className={styles.page}>
       <div className={styles.brandBar}>
-        <Wordmark size={30} />
+        <Wordmark size={28} />
       </div>
 
       <PageBody>
@@ -93,12 +93,7 @@ export function LoginPage() {
 
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           {serverError && (
-            <p className={styles.serverError} role="alert">
-              <span className={styles.serverErrorIcon}>
-                <AlertIcon size={17} strokeWidth={2} />
-              </span>
-              {serverError}
-            </p>
+            <NoticeBox tone="danger">{serverError}</NoticeBox>
           )}
 
           <TextField

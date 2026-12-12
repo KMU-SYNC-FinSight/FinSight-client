@@ -12,7 +12,7 @@
   gap: var(--sp-1);
   min-height: calc(var(--topbar-h) + var(--safe-top));
   padding-top: var(--safe-top);
-  padding-inline: var(--sp-2);
+  padding-inline: var(--sp-3) var(--sp-2);
   background: var(--bg);
 }
 
@@ -28,8 +28,8 @@
 .iconButton {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--control-md);
+  height: var(--control-md);
   border-radius: var(--r-md);
   color: var(--ink);
   flex-shrink: 0;
@@ -42,9 +42,10 @@
 .title {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: var(--fs-body-lg);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: var(--fs-section);
+  line-height: var(--lh-section);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-section);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -52,7 +53,7 @@
 
 /* 뒤로가기 버튼이 없을 때 제목이 좌측 여백에 붙도록 */
 .title[data-inset='true'] {
-  padding-left: var(--sp-3);
+  padding-left: var(--sp-2);
 }
 
 .actions {

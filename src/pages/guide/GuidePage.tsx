@@ -8,15 +8,14 @@ import {
   DocumentIcon,
   FundIcon,
   GuaranteeIcon,
-  InfoIcon,
   RatingIcon,
   SavingsIcon,
-  TrendIcon,
   UploadIcon,
 } from '@/components/icons'
 import { PageBody, PageFooter } from '@/components/layout/PageBody'
 import { TopBar } from '@/components/layout/TopBar'
 import { Button } from '@/components/ui/Button'
+import { NoticeBox } from '@/components/ui/NoticeBox'
 import { Reveal } from '@/components/ui/Reveal'
 import { useStores } from '@/hooks/queries'
 import { PATHS } from '@/routes/paths'
@@ -34,29 +33,29 @@ import styles from './GuidePage.module.css'
  * 7개 × 72px + gap 12px = 576px. 개수를 줄이면 흐를 게 없어진다.
  */
 const INSTITUTIONS: { label: string; icon: ReactNode; color: string; bg: string }[] = [
-  { label: '은행', icon: <BankIcon size={26} strokeWidth={1.7} />, color: 'var(--info)', bg: 'var(--info-bg)' },
-  { label: '저축은행', icon: <SavingsIcon size={26} strokeWidth={1.7} />, color: 'var(--positive)', bg: 'var(--positive-bg)' },
-  { label: '캐피탈', icon: <CapitalIcon size={26} strokeWidth={1.7} />, color: 'var(--brand-ink)', bg: 'var(--brand-dim)' },
+  { label: '은행', icon: <BankIcon size={24} />, color: 'var(--info)', bg: 'var(--info-bg)' },
+  { label: '저축은행', icon: <SavingsIcon size={24} />, color: 'var(--positive-ink)', bg: 'var(--positive-bg)' },
+  { label: '캐피탈', icon: <CapitalIcon size={24} />, color: 'var(--brand-ink)', bg: 'var(--brand-dim)' },
   // --warning 은 이 배경 위에서 2.71:1 로 그래픽 최소 대비(3:1)에 못 미친다.
-  { label: '카드사', icon: <CardIcon size={26} strokeWidth={1.7} />, color: 'var(--on-warning-bg)', bg: 'var(--warning-bg)' },
-  { label: '보증재단', icon: <GuaranteeIcon size={26} strokeWidth={1.7} />, color: 'var(--ink-2)', bg: 'var(--neutral-bg)' },
-  { label: '신용평가사', icon: <RatingIcon size={26} strokeWidth={1.7} />, color: 'var(--info)', bg: 'var(--info-bg)' },
-  { label: '정책자금', icon: <FundIcon size={26} strokeWidth={1.7} />, color: 'var(--positive)', bg: 'var(--positive-bg)' },
+  { label: '카드사', icon: <CardIcon size={24} />, color: 'var(--warning-ink)', bg: 'var(--warning-bg)' },
+  { label: '보증재단', icon: <GuaranteeIcon size={24} />, color: 'var(--ink-2)', bg: 'var(--neutral-bg)' },
+  { label: '신용평가사', icon: <RatingIcon size={24} />, color: 'var(--info)', bg: 'var(--info-bg)' },
+  { label: '정책자금', icon: <FundIcon size={24} />, color: 'var(--positive-ink)', bg: 'var(--positive-bg)' },
 ]
 
 const STEPS = [
   {
-    icon: <UploadIcon size={19} strokeWidth={1.9} />,
+    icon: <UploadIcon size={20} />,
     title: '매장 데이터를 올려요',
     desc: '매장 안을 찍은 영상과 날짜별 매출 CSV를 올려요',
   },
   {
-    icon: <ChartIcon size={19} strokeWidth={1.9} />,
+    icon: <ChartIcon size={20} />,
     title: '방문객과 매출을 분석해요',
     desc: '영상으로 방문객 수와 머문 시간을, CSV로 매출 흐름을 계산해요',
   },
   {
-    icon: <DocumentIcon size={19} strokeWidth={1.9} />,
+    icon: <DocumentIcon size={20} />,
     title: '점수와 근거가 나와요',
     desc: '운영 점수와 그 이유를 함께 보여드려요',
   },
@@ -159,13 +158,12 @@ export function GuidePage() {
         </Reveal>
 
         <Reveal>
-          <p className={styles.notice}>
-            <span className={styles.noticeIcon}>
-              <InfoIcon size={16} strokeWidth={2} />
-            </span>
-            FinSight 점수는 운영 상태를 참고하는 지표예요. 신용등급이나 대출 심사 결과는 아니에요. 위
-            기관 유형은 활용 예시이고, 실제 제휴 기관은 아니에요.
-          </p>
+          <div className={styles.notice}>
+            <NoticeBox tone="neutral">
+              FinSight 점수는 운영 상태를 참고하는 지표예요. 신용등급이나 대출 심사 결과는 아니에요.
+              위 기관 유형은 활용 예시이고, 실제 제휴 기관은 아니에요.
+            </NoticeBox>
+          </div>
         </Reveal>
       </PageBody>
 
@@ -174,7 +172,6 @@ export function GuidePage() {
           variant="brand"
           onClick={() => navigate(hasStores ? PATHS.stores : PATHS.storeNew)}
         >
-          <TrendIcon size={18} strokeWidth={2} />
           {hasStores ? '내 매장 점수 보기' : '매장 등록하고 시작하기'}
         </Button>
       </PageFooter>

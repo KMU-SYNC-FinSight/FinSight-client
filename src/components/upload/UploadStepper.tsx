@@ -86,10 +86,10 @@ export function UploadStepper({
           <li key={step.status} className={styles.step}>
             <span className={styles.marker}>
               <span className={styles.dot} data-state={state}>
-                {state === 'done' && <CheckIcon size={13} strokeWidth={2.8} />}
+                {state === 'done' && <CheckIcon size={16} />}
                 {state === 'active' && <span className={styles.pulse} aria-hidden="true" />}
-                {state === 'failed' && <AlertIcon size={13} strokeWidth={2.6} />}
-                {state === 'stalled' && <AlertIcon size={13} strokeWidth={2.6} />}
+                {state === 'failed' && <AlertIcon size={16} />}
+                {state === 'stalled' && <AlertIcon size={16} />}
               </span>
               {!isLast && (
                 <span

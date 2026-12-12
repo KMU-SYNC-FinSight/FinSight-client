@@ -21,13 +21,13 @@
 }
 
 .picker:active {
-  background: var(--bg-sunken);
+  background: var(--fill-alt);
 }
 
 .picker[data-selected='true'] {
   border-style: solid;
   border-color: var(--line);
-  background: var(--bg-sunken);
+  background: var(--fill-alt);
 }
 
 .picker:disabled {
@@ -37,8 +37,8 @@
 .pickerIcon {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: var(--icon-tile);
+  height: var(--icon-tile);
   flex-shrink: 0;
   border-radius: var(--r-md);
   background: var(--brand-wash);
@@ -54,8 +54,9 @@
 .pickerTitle {
   display: block;
   font-size: var(--fs-body-sm);
+  line-height: var(--lh-body-sm);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--ls-body-sm);
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -66,21 +67,22 @@
   display: block;
   margin-top: 2px;
   font-size: var(--fs-caption);
-  color: var(--ink-3);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
+  color: var(--ink-2);
 }
 
 .pickerChange {
   flex-shrink: 0;
   font-size: var(--fs-caption);
-  font-weight: 700;
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
+  font-weight: 600;
   color: var(--ink-2);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* ── 촬영 일시 (날짜 + 시) ──
- * 파일 선택 카드 바로 아래에 놓이므로 같은 반경·같은 회색 면을 쓰고,
- * 내용은 앱의 리스트 행(라벨 ─ 값 ›) 리듬을 따른다. */
+ * WDS Select 두 칸. 흰 면 + Line/Normal/Neutral 테두리 + Xsmall 그림자, r12, 높이 48. */
 .when {
   display: flex;
   flex-direction: column;
@@ -89,83 +91,81 @@
 
 .whenLabel {
   font-size: var(--fs-caption);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-caption);
   color: var(--ink-2);
 }
 
-.whenCard {
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--bg-sunken);
-  /* 행 구분선이 카드 반경 밖으로 삐져나오지 않게 */
-  overflow: hidden;
+.whenSelects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
 }
 
-.whenCard[data-invalid='true'] {
-  border-color: var(--danger);
-  background: var(--danger-bg);
-}
-
-.whenCard[data-disabled='true'] {
+.whenSelects[data-disabled='true'] {
   opacity: 0.6;
 }
 
-.whenRow {
+.whenSelect {
   /* 투명 input 을 덮기 위한 기준 상자 */
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  min-height: var(--control-md);
-  padding: 0 var(--sp-4);
-}
-
-.whenRow + .whenRow {
-  border-top: 1px solid var(--line);
-}
-
-/*
- * 누른 행은 **배경만** 흰색으로 올라온다. TextField 의 포커스 처리와 같은 언어다.
- *
- * 링(테두리)을 쓰지 않는 이유: 카드가 overflow: hidden 이라 첫·마지막 행의
- * 네모난 링이 카드의 둥근 모서리에 잘려 보인다. 배경은 같은 클리핑에도
- * 모서리를 따라 깔끔하게 잘린다.
- */
-.whenRow:focus-within {
+  gap: var(--sp-2);
+  min-width: 0;
+  min-height: var(--control-lg);
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
   background: var(--bg);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur-fast) ease-out;
 }
 
-.whenRowLabel {
-  font-size: var(--fs-body-sm);
-  letter-spacing: -0.01em;
+/* 포커스는 TextField 와 같은 언어 — 테두리가 Label/Normal 로 진해진다 */
+.whenSelect:focus-within {
+  border-color: var(--ink);
+}
+
+.whenSelect[data-invalid='true'] {
+  border-color: color-mix(in srgb, var(--negative) 28%, transparent);
+}
+
+.whenLead {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
   color: var(--ink-2);
 }
 
 .whenValue {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-1);
-  font-size: var(--fs-body-sm);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: var(--sp-1);
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body-lg);
+  letter-spacing: var(--ls-body-lg);
   color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .whenValue[data-empty='true'] {
-  font-weight: 500;
-  color: var(--ink-4);
+  color: var(--ink-5);
 }
 
 .whenChevron {
   display: grid;
   place-items: center;
+  flex-shrink: 0;
+  padding: var(--sp-1);
   color: var(--ink-4);
 }
 
 /*
- * 행을 덮는 native input / select.
+ * 칸을 덮는 native input / select.
  * 값 표시는 우리가 그리므로 위젯 자체는 숨기고 탭 영역으로만 쓴다.
  * 글자 크기를 16px 로 두는 이유는 iOS 확대 방지 (--fs-input).
  */
@@ -178,6 +178,8 @@
   border: 0;
   background: transparent;
   font-size: var(--fs-input);
+  line-height: var(--lh-body-lg);
+  letter-spacing: var(--ls-body-lg);
   opacity: 0;
   cursor: pointer;
   -webkit-appearance: none;
@@ -190,8 +192,9 @@
 
 .whenHint {
   font-size: var(--fs-micro);
-  line-height: var(--lh-body);
-  color: var(--ink-4);
+  letter-spacing: var(--ls-micro);
+  line-height: var(--lh-micro);
+  color: var(--ink-2);
 }
 
 .whenError {
@@ -199,9 +202,9 @@
   align-items: center;
   gap: var(--sp-1);
   font-size: var(--fs-micro);
-  font-weight: 600;
-  line-height: var(--lh-body);
-  color: var(--danger);
+  letter-spacing: var(--ls-micro);
+  line-height: var(--lh-micro);
+  color: var(--danger-ink);
 }
 
 /* ── 업로드 전 미리보기 ── */
@@ -217,37 +220,20 @@
   aspect-ratio: 16 / 9;
   border-radius: var(--r-md);
   /* 세로 영상이 들어와도 레터박스가 영상 프레임처럼 보이게 어두운 바탕을 깐다. */
-  background: var(--ink);
+  background: #000; /* Static/Black — 영상 레터박스 */
   object-fit: contain;
 }
 
 .previewMeta {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-2);
+  flex-direction: column;
+  gap: 2px;
   font-size: var(--fs-micro);
-  line-height: var(--lh-caption);
-  color: var(--ink-3);
+  letter-spacing: var(--ls-micro);
+  line-height: var(--lh-micro);
+  color: var(--ink-2);
 }
 
-.previewFallback {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2);
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-md);
-  background: var(--warning-bg);
-  color: var(--on-warning-bg);
-  font-size: var(--fs-caption);
-  font-weight: 600;
-  line-height: var(--lh-caption);
-}
-
-.previewFallbackIcon {
-  flex-shrink: 0;
-  margin-top: 1px;
-}
 
 /* ── 전송 진행률 ── */
 .progress {
@@ -261,14 +247,16 @@
   align-items: baseline;
   justify-content: space-between;
   font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
   font-weight: 600;
   color: var(--ink-2);
 }
 
 .progressTrack {
-  height: 6px;
+  height: var(--sp-1);
   border-radius: var(--r-pill);
-  background: var(--line);
+  background: var(--track);
   overflow: hidden;
 }
 
@@ -282,8 +270,9 @@
 /* ── 상태 카드 ── */
 .statusCard {
   padding: var(--sp-4);
+  border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: var(--bg-sunken);
+  background: var(--bg);
 }
 
 .statusHead {
@@ -297,6 +286,8 @@
 .statusFile {
   min-width: 0;
   font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
   font-weight: 600;
   color: var(--ink-2);
   overflow: hidden;
@@ -304,28 +295,12 @@
   white-space: nowrap;
 }
 
-.error {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2);
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-md);
-  background: var(--danger-bg);
-  color: var(--danger);
-  font-size: var(--fs-caption);
-  font-weight: 600;
-  line-height: var(--lh-caption);
-}
-
-.errorIcon {
-  flex-shrink: 0;
-  margin-top: 1px;
-}
 
 .caption {
   font-size: var(--fs-micro);
-  line-height: var(--lh-body);
-  color: var(--ink-4);
+  letter-spacing: var(--ls-micro);
+  line-height: var(--lh-micro);
+  color: var(--ink-2);
 }
 
 /* ── CSV 파싱 결과 ── */
@@ -348,21 +323,24 @@
 .csvCellLabel {
   display: block;
   font-size: var(--fs-micro);
-  font-weight: 600;
-  color: var(--ink-3);
+  line-height: var(--lh-micro);
+  letter-spacing: var(--ls-micro);
+  font-weight: var(--fw-medium);
+  color: var(--ink-2);
 }
 
 .csvCellValue {
   display: block;
-  margin-top: 3px;
+  margin-top: 2px;
   font-size: var(--fs-section);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  line-height: var(--lh-section);
+  font-weight: 600;
+  letter-spacing: var(--ls-section);
   color: var(--ink);
 }
 
 .csvCellValue[data-tone='warning'] {
-  color: var(--warning);
+  color: var(--warning-ink);
 }
 
 .csvCellValue[data-tone='muted'] {

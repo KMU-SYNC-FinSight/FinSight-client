@@ -67,7 +67,7 @@ export function DashboardPage() {
             className={styles.storeSwitch}
             onClick={() => navigate(PATHS.stores)}
           >
-            <SwapIcon size={15} strokeWidth={2} />
+            <SwapIcon size={20} />
             매장 바꾸기
           </button>
         }
@@ -108,14 +108,14 @@ export function DashboardPage() {
 
               <MetricCard
                 title="방문객"
-                icon={<UserIcon size={17} strokeWidth={1.9} />}
+                icon={<UserIcon size={20} />}
                 emptyNotice="매장 영상을 올리면 방문객 지표를 보여드려요"
                 metrics={visitorMetrics(data)}
               />
 
               <MetricCard
                 title="매출"
-                icon={<TableIcon size={17} strokeWidth={1.9} />}
+                icon={<TableIcon size={20} />}
                 emptyNotice="매출 파일을 올리면 매출 지표를 보여드려요"
                 metrics={salesMetrics(data)}
               />
@@ -123,13 +123,13 @@ export function DashboardPage() {
 
             <nav className={styles.reportLink}>
               <ListRow
-                icon={<DocumentIcon size={19} strokeWidth={1.8} />}
+                icon={<DocumentIcon size={24} />}
                 title="금융기관용 리포트"
                 description="금융기관에 보여줄 점수와 근거"
                 to={PATHS.report(storeId)}
               />
               <ListRow
-                icon={<StoreIcon size={19} strokeWidth={1.8} />}
+                icon={<StoreIcon size={24} />}
                 title="데이터 올리기"
                 description="영상이나 매출 파일 추가"
                 to={PATHS.storeDetail(storeId)}
@@ -176,7 +176,7 @@ function ScoreExplanation({
             onClick={() => setFormulaOpen(true)}
             aria-label="점수 계산 방법 보기"
           >
-            <HelpIcon size={18} strokeWidth={1.9} />
+            <HelpIcon size={20} />
           </button>
         </div>
         {!isPending && !error && slides.length > 1 && (

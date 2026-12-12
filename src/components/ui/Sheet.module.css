@@ -62,7 +62,7 @@
 
 .title {
   font-size: var(--fs-title);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--ls-title);
   line-height: var(--lh-title);
   color: var(--ink);

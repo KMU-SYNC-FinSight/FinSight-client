@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import styles from './Button.module.css'
 
-type Variant = 'primary' | 'brand' | 'secondary' | 'ghost'
+type Variant = 'primary' | 'brand' | 'secondary' | 'tonal' | 'ghost'
 type Size = 'lg' | 'md' | 'sm'
 
 interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {

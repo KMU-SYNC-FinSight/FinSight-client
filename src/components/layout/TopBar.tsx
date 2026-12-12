@@ -42,7 +42,7 @@ export function TopBar({
     <header className={styles.bar} data-tone={tone} data-bordered={bordered}>
       {back && (
         <button type="button" className={styles.iconButton} onClick={goBack} aria-label="뒤로 가기">
-          <ChevronLeftIcon size={22} strokeWidth={2} />
+          <ChevronLeftIcon size={24} />
         </button>
       )}
       <h1 className={styles.title} data-inset={!back}>

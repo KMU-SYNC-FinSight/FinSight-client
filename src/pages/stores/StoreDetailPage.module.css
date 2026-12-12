@@ -1,26 +1,26 @@
 /* ── 매장 정보 요약 ── */
 .summary {
-  padding: 0 var(--gutter) 28px;
+  padding: 0 var(--gutter) var(--section-y);
 }
 
 .summaryHead {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--sp-3);
 }
 
 .storeName {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   font-size: var(--fs-display);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   line-height: var(--lh-display);
-  letter-spacing: -0.035em;
+  letter-spacing: var(--ls-display);
 }
 
 .summaryMeta {
   margin-top: var(--sp-5);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-alt);
 }
 
 .metaRow {
@@ -29,16 +29,15 @@
   justify-content: space-between;
   gap: var(--sp-4);
   padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--line-alt);
   font-size: var(--fs-body-sm);
-}
-
-.metaRow + .metaRow {
-  border-top: 1px solid var(--line);
+  line-height: var(--lh-body-sm);
+  letter-spacing: var(--ls-body-sm);
 }
 
 .metaLabel {
   flex-shrink: 0;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .metaValue {
@@ -59,7 +58,8 @@
 .uploads {
   display: flex;
   flex-direction: column;
-  background: var(--bg-sunken);
+  background: var(--bg-alt);
+  border-top: 1px solid var(--line);
 }
 
 .uploadBlock {
@@ -75,8 +75,9 @@
   align-items: center;
   gap: var(--sp-3);
   font-size: var(--fs-section);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  line-height: var(--lh-section);
+  font-weight: 600;
+  letter-spacing: var(--ls-section);
   color: var(--ink);
 }
 
@@ -84,8 +85,8 @@
 .uploadTitleIcon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: var(--tile-s);
+  height: var(--tile-s);
   flex-shrink: 0;
   border-radius: var(--r-sm);
   background: var(--brand);
@@ -95,7 +96,7 @@
 .uploadDesc {
   margin: var(--sp-3) 0 var(--sp-5);
   font-size: var(--fs-caption);
-  line-height: var(--lh-relaxed);
-  letter-spacing: -0.01em;
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
   color: var(--ink-2);
 }

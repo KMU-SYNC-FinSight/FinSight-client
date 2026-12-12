@@ -7,7 +7,7 @@
 
 .bar {
   display: block;
-  background: var(--bg-sunken);
+  background: var(--fill);
   border-radius: var(--r-sm);
   animation: pulse 1.4s ease-in-out infinite;
 }
@@ -16,7 +16,7 @@
   display: block;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--bg-sunken);
+  background: var(--fill);
   animation: pulse 1.4s ease-in-out infinite;
 }
 
@@ -69,7 +69,7 @@
   height: 36px;
   margin-top: var(--sp-3);
   border-radius: var(--r-sm);
-  background: var(--bg-sunken);
+  background: var(--fill);
   animation: pulse 1.4s ease-in-out infinite;
 }
 
@@ -98,7 +98,7 @@
   max-width: 300px;
   aspect-ratio: 240 / 158;
   border-radius: var(--r-lg);
-  background: var(--bg-sunken);
+  background: var(--fill);
   animation: pulse 1.4s ease-in-out infinite;
 }
 
@@ -107,7 +107,7 @@
   flex-direction: column;
   gap: var(--sp-3);
   padding: var(--sp-6) var(--gutter);
-  background: var(--bg-sunken);
+  background: var(--fill);
   border-top: 1px solid var(--line);
 }
 

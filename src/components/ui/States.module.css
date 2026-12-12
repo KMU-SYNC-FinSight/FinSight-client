@@ -7,16 +7,16 @@
   align-items: center;
   justify-content: center;
   gap: var(--sp-4);
-  padding: 56px var(--gutter);
+  padding: var(--sp-9) var(--gutter);
   text-align: center;
 }
 
 .spinner {
-  width: 26px;
-  height: 26px;
+  width: var(--sp-7);
+  height: var(--sp-7);
   border-radius: 50%;
-  border: 2.5px solid var(--line-strong);
-  border-top-color: var(--ink-3);
+  border: 3px solid var(--fill);
+  border-top-color: var(--ink);
   animation: state-spin 700ms linear infinite;
 }
 
@@ -29,31 +29,40 @@
 .iconWrap {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: var(--tile-l);
+  height: var(--tile-l);
   border-radius: 50%;
-  background: var(--bg-sunken);
-  color: var(--ink-3);
+  background: var(--fill);
+  color: var(--ink-2);
 }
 
 .iconWrap[data-tone='danger'] {
   background: var(--danger-bg);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .title {
   font-size: var(--fs-body-lg);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  line-height: var(--lh-body-lg);
+  font-weight: 600;
+  letter-spacing: var(--ls-body-lg);
+}
+
+.texts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  max-width: var(--text-max);
 }
 
 .desc {
-  max-width: 280px;
+  max-width: var(--text-max);
   font-size: var(--fs-caption);
-  line-height: var(--lh-body);
-  color: var(--ink-3);
+  letter-spacing: var(--ls-caption);
+  line-height: var(--lh-caption);
+  color: var(--ink-2);
 }
 
 .action {
-  margin-top: var(--sp-1);
+  display: flex;
 }

@@ -1,21 +1,8 @@
-/* ── 상단 고지: 이 리포트의 성격을 먼저 밝힌다 ── */
+/* ── 상단 고지: 이 리포트의 성격을 먼저 밝힌다 (Notice Box · Brand) ── */
 .disclaimerTop {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2);
-  margin: var(--sp-1) var(--gutter) 0;
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-md);
-  background: var(--brand-wash);
-  font-size: var(--fs-caption);
-  font-weight: 600;
-  line-height: var(--lh-body);
-  color: var(--brand-ink);
-}
-
-.disclaimerIcon {
-  flex-shrink: 0;
-  margin-top: 1px;
+  /* Figma: Top Bar 아래 16. PageBody 의 --page-top(24) 만큼 당긴다 */
+  margin-top: calc(var(--sp-4) - var(--page-top));
+  padding: 0 var(--gutter);
 }
 
 /* ── 점수 요약 ── */
@@ -34,22 +21,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
   font-size: var(--fs-body-sm);
+  line-height: var(--lh-body-sm);
+  letter-spacing: var(--ls-body-sm);
 }
 
 .summaryRow + .summaryRow {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-alt);
 }
 
 .summaryLabel {
   flex-shrink: 0;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .summaryValue {
-  font-weight: 700;
+  font-weight: var(--fw-semibold);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -61,8 +50,9 @@
 
 .sectionTitle {
   font-size: var(--fs-body-lg);
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  line-height: var(--lh-body-lg);
+  font-weight: 600;
+  letter-spacing: var(--ls-body-lg);
   color: var(--ink);
 }
 
@@ -70,16 +60,16 @@
   margin-top: var(--sp-3);
   padding: var(--sp-4);
   border-radius: var(--r-lg);
-  background: var(--bg-sunken);
+  background: var(--bg-alt);
   font-size: var(--fs-body-sm);
-  line-height: var(--lh-relaxed);
-  letter-spacing: -0.01em;
+  line-height: var(--lh-body-sm);
+  letter-spacing: var(--ls-body-sm);
   color: var(--ink);
 }
 
 /* 근거 목록: 번호를 원형으로 */
 .evidenceList {
-  margin-top: var(--sp-3);
+  margin-top: var(--sp-1);
   display: flex;
   flex-direction: column;
 }
@@ -92,21 +82,22 @@
 }
 
 .evidenceItem + .evidenceItem {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-alt);
 }
 
 .evidenceNumber {
   display: grid;
   place-items: center;
-  width: 21px;
-  height: 21px;
+  width: var(--sp-5);
+  height: var(--sp-5);
   flex-shrink: 0;
-  margin-top: 1px;
   border-radius: 50%;
   background: var(--ink);
   color: var(--on-ink);
   font-size: var(--fs-micro);
-  font-weight: 700;
+  line-height: var(--lh-micro);
+  letter-spacing: var(--ls-micro);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -114,26 +105,28 @@
   flex: 1 1 auto;
   min-width: 0;
   font-size: var(--fs-body-sm);
-  line-height: var(--lh-relaxed);
-  letter-spacing: -0.01em;
+  line-height: var(--lh-body-sm);
+  letter-spacing: var(--ls-body-sm);
   color: var(--ink);
 }
 
 .emptyText {
   margin-top: var(--sp-3);
   font-size: var(--fs-caption);
-  line-height: var(--lh-relaxed);
-  color: var(--ink-3);
+  letter-spacing: var(--ls-caption);
+  line-height: var(--lh-caption);
+  color: var(--ink-2);
 }
 
 /* ── 하단 이용 안내 ── */
 .usageNotice {
-  margin: 28px var(--gutter) 0;
+  margin: var(--sp-5) var(--gutter) 0;
   padding: var(--sp-4);
   border-radius: var(--r-md);
-  background: var(--bg-sunken);
+  background: var(--bg-alt);
   font-size: var(--fs-caption);
-  line-height: var(--lh-relaxed);
+  letter-spacing: var(--ls-caption);
+  line-height: var(--lh-caption);
   color: var(--ink-2);
   white-space: pre-line;
 }
@@ -142,13 +135,17 @@
   display: block;
   margin-bottom: var(--sp-2);
   font-size: var(--fs-caption);
-  font-weight: 700;
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
+  font-weight: 600;
   color: var(--ink);
 }
 
 .generatedAt {
   padding: var(--sp-4) var(--gutter) 0;
   font-size: var(--fs-micro);
-  color: var(--ink-4);
+  line-height: var(--lh-micro);
+  letter-spacing: var(--ls-micro);
+  color: var(--ink-2);
   text-align: center;
 }

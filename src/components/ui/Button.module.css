@@ -1,90 +1,131 @@
+/*
+ * WDS Button.
+ *   size lg = WDS Large  (48, r12, 16/600)
+ *   size md = WDS Medium (40, r10, 15/600)
+ *   size sm = WDS Small  (32, r8,  13/600)
+ *
+ * variant
+ *   primary   = Solid/Primary, 채움을 Label/Normal(차콜)로 덮음
+ *   brand     = Solid/Primary, 채움 Brand/Normal + 글자 Label/Normal (흰 글씨는 1.7:1)
+ *   secondary = Outlined/Assistive
+ *   tonal     = Solid/Assistive (회색 채움)
+ *   ghost     = Text 버튼
+ */
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-2);
+  gap: var(--wds-btn-gap);
   width: 100%;
-  min-height: 56px;
-  padding-inline: var(--sp-5);
+  min-height: var(--control-lg);
+  padding: var(--sp-3) 28px;
   border-radius: var(--r-md);
   font-size: var(--fs-body-lg);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  line-height: var(--lh-body-lg);
+  letter-spacing: var(--ls-body-lg);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  overflow: hidden;
   transition:
-    background-color 120ms ease-out,
-    opacity 120ms ease-out;
+    background-color var(--dur-fast) ease-out,
+    opacity var(--dur-fast) ease-out;
+}
+
+/* WDS Interaction 레이어 — 눌림은 글자색을 옅게 덮는다 */
+.button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) ease-out;
+}
+
+.button:not(:disabled):active::after {
+  opacity: 0.12;
 }
 
 .button[data-size='md'] {
-  min-height: 48px;
+  min-height: var(--control-md);
+  padding: var(--wds-btn-md-y) var(--sp-5);
+  border-radius: 10px;
   font-size: var(--fs-body);
-  border-radius: var(--r-md);
+  line-height: var(--lh-body2);
+  letter-spacing: var(--ls-body);
 }
 
 .button[data-size='sm'] {
-  min-height: 40px;
-  padding-inline: var(--sp-4);
-  font-size: var(--fs-caption);
-  font-weight: 600;
+  min-height: var(--control-sm);
+  padding: var(--wds-btn-sm-y) var(--wds-chip-x);
   border-radius: var(--r-sm);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
 }
 
 .button[data-inline='true'] {
   width: auto;
 }
 
-/* ── primary: 다크 네이비. 화면당 하나의 주 액션. ── */
 .button[data-variant='primary'] {
   background: var(--ink);
   color: var(--on-ink);
 }
 
-.button[data-variant='primary']:not(:disabled):active {
-  background: var(--ink-pressed);
-}
-
-/* ── brand: 옐로우. 등록/전환처럼 눈에 걸려야 하는 보조 액션. ── */
 .button[data-variant='brand'] {
   background: var(--brand);
   color: var(--on-brand);
 }
 
-.button[data-variant='brand']:not(:disabled):active {
-  background: var(--brand-strong);
-}
-
-/* ── secondary: 테두리만 ── */
 .button[data-variant='secondary'] {
   background: var(--bg);
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-weight: var(--fw-medium);
 }
 
-.button[data-variant='secondary']:not(:disabled):active {
-  background: var(--bg-sunken);
+.button[data-variant='tonal'] {
+  background: var(--fill);
+  color: var(--ink-2);
+  font-weight: var(--fw-medium);
 }
 
-/* ── ghost: 배경 없는 텍스트 버튼 ── */
 .button[data-variant='ghost'] {
   background: transparent;
-  color: var(--ink-2);
-  font-weight: 600;
+  color: var(--ink);
   width: auto;
+  min-height: 0;
+  padding: var(--sp-1) 0;
 }
 
-.button[data-variant='ghost']:not(:disabled):active {
-  background: var(--bg-sunken);
+.button[data-variant='ghost']::after {
+  inset: 50% -7px auto;
+  height: 32px;
+  transform: translateY(-50%);
+  border-radius: var(--r-badge);
 }
 
+/* WDS Disable=True */
 .button:disabled {
   background: var(--bg-sunken);
-  color: var(--ink-4);
+  color: var(--ink-5);
   box-shadow: none;
 }
 
+.button[data-variant='ghost']:disabled,
+.button[data-variant='secondary']:disabled {
+  background: transparent;
+}
+
+.button[data-variant='secondary']:disabled {
+  box-shadow: inset 0 0 0 1px var(--line-alt);
+}
+
 .spinner {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   border: 2px solid currentColor;
   border-top-color: transparent;

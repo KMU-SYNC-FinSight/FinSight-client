@@ -1,31 +1,36 @@
+/* WDS Action Chip (Small, Solid) — Top Bar Trailing */
 .storeSwitch {
   display: flex;
   align-items: center;
-  gap: var(--sp-1);
-  height: 36px;
-  padding: 0 var(--sp-4);
-  border-radius: var(--r-pill);
-  background: var(--bg-sunken);
-  font-size: var(--fs-caption);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  gap: 2px;
+  height: var(--control-sm);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--fill-alt);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body-sm);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-body-sm);
   color: var(--ink-2);
 }
 
 .storeSwitch:active {
-  background: var(--line);
+  background: var(--fill);
 }
 
 /* ── 게이지 블록 ── */
 .gaugeBlock {
-  padding: var(--sp-1) var(--gutter) var(--sp-7);
+  /* Figma: Top Bar 아래 20. PageBody 가 이미 --page-top(24) 을 주므로 그만큼 당긴다 */
+  margin-top: calc(var(--sp-5) - var(--page-top));
+  padding: 0 var(--gutter) var(--sp-7);
 }
 
 .storeName {
   margin-bottom: var(--sp-4);
   font-size: var(--fs-title);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  line-height: var(--lh-title);
+  font-weight: 600;
+  letter-spacing: var(--ls-title);
   color: var(--ink);
   text-align: center;
 }
@@ -37,7 +42,7 @@
 
 .carouselHead {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
   padding: 0 var(--gutter) var(--sp-3);
@@ -53,8 +58,9 @@
 
 .carouselTitle {
   font-size: var(--fs-section);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  line-height: var(--lh-section);
+  font-weight: 600;
+  letter-spacing: var(--ls-section);
   color: var(--ink);
 }
 
@@ -66,20 +72,21 @@
   /* 아이콘은 18px 이지만 터치 영역은 32px 확보 */
   width: 32px;
   height: 32px;
-  margin-left: -2px;
   border-radius: var(--r-pill);
   color: var(--ink-4);
 }
 
 .helpButton:active {
-  background: var(--bg-sunken);
+  background: var(--fill);
   color: var(--ink-2);
 }
 
 .carouselHint {
   flex-shrink: 0;
   font-size: var(--fs-caption);
-  color: var(--ink-4);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--ls-caption);
+  color: var(--ink-2);
 }
 
 /* ── 지표 영역 ── */
@@ -88,19 +95,20 @@
   flex-direction: column;
   gap: var(--sp-4);
   padding: var(--section-y) var(--gutter);
-  background: var(--bg-sunken);
+  background: var(--bg-alt);
   border-top: 1px solid var(--line);
 }
 
 .metricsTitle {
   font-size: var(--fs-section);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  line-height: var(--lh-section);
+  font-weight: 600;
+  letter-spacing: var(--ls-section);
   color: var(--ink);
 }
 
 .reportLink {
-  padding-inline: var(--gutter);
+  padding: var(--sp-2) var(--gutter) var(--sp-4);
 }
 
 /* 리포트가 없을 때 캐러셀 자리에 놓는 안내 */
@@ -110,13 +118,13 @@
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   font-size: var(--fs-body-sm);
-  line-height: var(--lh-relaxed);
-  letter-spacing: -0.01em;
-  color: var(--ink-3);
+  line-height: var(--lh-body-sm);
+  letter-spacing: var(--ls-body-sm);
+  color: var(--ink-2);
 }
 
 .inlineLink {
-  font-weight: 700;
+  font-weight: var(--fw-semibold);
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;

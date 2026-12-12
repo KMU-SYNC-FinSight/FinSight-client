@@ -25,9 +25,11 @@
 }
 
 .endLabel {
-  fill: var(--ink-4);
+  fill: var(--ink-2);
   font-size: var(--fs-micro);
-  font-weight: 700;
+  line-height: var(--lh-micro);
+  letter-spacing: var(--ls-micro);
+  font-weight: 600;
   font-family: var(--font-sans);
 }
 
@@ -54,34 +56,38 @@
 
 .caption {
   font-size: var(--fs-micro);
-  font-weight: 600;
-  color: var(--ink-3);
-  letter-spacing: -0.01em;
+  line-height: var(--lh-micro);
+  font-weight: var(--fw-medium);
+  color: var(--ink-2);
+  letter-spacing: var(--ls-micro);
 }
 
 .scoreLine {
   display: flex;
   align-items: baseline;
-  gap: 3px;
+  gap: var(--sp-1);
   margin-top: var(--sp-1);
 }
 
 .score {
   font-size: var(--fs-num-xl);
-  font-weight: 800;
+  font-weight: var(--fw-bold);
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--ls-num-xl);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
 }
 
 .gauge[data-compact='true'] .score {
-  font-size: var(--fs-num-lg);
+  font-size: var(--fs-num-gauge-sm);
+  letter-spacing: var(--ls-num-gauge-sm);
 }
 
 .gauge[data-compact='true'] .caption {
   font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  letter-spacing: var(--ls-micro);
 }
 
 .score[data-empty='true'] {
@@ -90,28 +96,33 @@
 
 .unit {
   font-size: var(--fs-section);
-  font-weight: 700;
+  line-height: var(--lh-section);
+  font-weight: 600;
   color: var(--ink-2);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--ls-section);
 }
 
 /* 등급 pill — 게이지 안, 점수 바로 아래.
  * 아크가 브랜드색으로 통일되어 등급 정보를 못 나르기 때문에
  * 등급을 점수와 같은 시선 안에 넣어 한 번에 읽히게 한다. */
 .gradePill {
+  /* WDS Content Badge Medium (13/500, 5·8, r8) */
   display: inline-flex;
   align-items: center;
-  margin-top: var(--sp-3);
-  padding: 5px var(--sp-3);
-  border-radius: var(--r-pill);
+  margin-top: var(--sp-2);
+  padding: var(--wds-badge-md-y) var(--sp-2);
+  border-radius: var(--r-sm);
   font-size: var(--fs-caption);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caption);
 }
 
 .gauge[data-compact='true'] .gradePill {
   margin-top: var(--sp-2);
   font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  letter-spacing: var(--ls-micro);
 }
 
 /* ── 게이지 아래 보조 영역 (위험도 + 한 줄 설명) ── */
@@ -127,7 +138,8 @@
   max-width: 300px;
   padding-inline: var(--sp-4);
   font-size: var(--fs-caption);
-  line-height: var(--lh-body);
-  color: var(--ink-3);
+  letter-spacing: var(--ls-caption);
+  line-height: var(--lh-caption);
+  color: var(--ink-2);
   text-align: center;
 }

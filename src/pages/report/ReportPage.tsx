@@ -1,9 +1,10 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { API_CODES, toApiError } from '@/api/client'
-import { AlertIcon, DocumentIcon, InfoIcon } from '@/components/icons'
+import { AlertIcon, DocumentIcon } from '@/components/icons'
 import { PageBody } from '@/components/layout/PageBody'
 import { TopBar } from '@/components/layout/TopBar'
 import { Button } from '@/components/ui/Button'
+import { NoticeBox } from '@/components/ui/NoticeBox'
 import { ReportSkeleton } from '@/components/ui/Skeletons'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { ScoreGauge } from '@/components/score/ScoreGauge'
@@ -61,12 +62,11 @@ export function ReportPage() {
 
         {data && (
           <>
-            <p className={styles.disclaimerTop}>
-              <span className={styles.disclaimerIcon}>
-                <InfoIcon size={16} strokeWidth={2} />
-              </span>
-              운영 상태를 참고하는 지표예요. 신용등급이나 대출 심사 결과는 아니에요.
-            </p>
+            <div className={styles.disclaimerTop}>
+              <NoticeBox tone="brand">
+                운영 상태를 참고하는 지표예요. 신용등급이나 대출 심사 결과는 아니에요.
+              </NoticeBox>
+            </div>
 
             <section className={styles.scoreBlock}>
               <ScoreGauge
@@ -172,7 +172,7 @@ function ReportErrorState({
   if (apiError.code === API_CODES.SCORE_NOT_READY) {
     return (
       <EmptyState
-        icon={<DocumentIcon size={26} strokeWidth={1.8} />}
+        icon={<DocumentIcon size={32} />}
         title="리포트를 만들려면 데이터가 필요해요"
         description="매장 영상이나 매출 파일을 올리면 점수와 리포트를 만들어 드려요"
         action={
@@ -192,7 +192,7 @@ function ReportErrorState({
   if (apiError.code === API_CODES.STORE_NOT_FOUND) {
     return (
       <EmptyState
-        icon={<AlertIcon size={26} strokeWidth={1.8} />}
+        icon={<AlertIcon size={32} />}
         title="매장을 찾지 못했어요"
         description="없어졌거나 볼 권한이 없는 매장이에요"
         action={

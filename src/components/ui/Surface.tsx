@@ -44,7 +44,7 @@ export function ListRow({
       ) : (
         (to || onClick) && (
           <span className={styles.rowChevron}>
-            <ChevronRightIcon size={18} strokeWidth={1.9} />
+            <ChevronRightIcon size={20} />
           </span>
         )
       )}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AlertIcon } from '@/components/icons'
 import { formatDuration } from '@/lib/format'
+import { NoticeBox } from '@/components/ui/NoticeBox'
 import styles from './UploadPanel.module.css'
 
 interface VideoMeta {
@@ -36,13 +36,10 @@ export function VideoPreview({ file }: { file: File }) {
 
   if (failed) {
     return (
-      <p className={styles.previewFallback}>
-        <span className={styles.previewFallbackIcon}>
-          <AlertIcon size={16} strokeWidth={2} />
-        </span>
+      <NoticeBox tone="warning">
         이 브라우저에서는 미리 볼 수 없는 영상이에요. 그대로 올려도 되지만, 분석이 안 되면 mp4로
         바꿔서 올려 주세요.
-      </p>
+      </NoticeBox>
     )
   }
 

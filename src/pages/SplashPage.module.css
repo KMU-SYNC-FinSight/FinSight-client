@@ -65,8 +65,9 @@
 
 .wordmark {
   font-size: var(--fs-hero);
+  line-height: var(--lh-hero);
   font-weight: 700;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--ls-hero);
   color: var(--on-brand);
   animation: rise-in 700ms var(--ease-out) 220ms both;
 }
@@ -76,7 +77,7 @@
   font-size: var(--fs-body);
   font-weight: 600;
   line-height: var(--lh-body);
-  letter-spacing: -0.015em;
+  letter-spacing: var(--ls-body);
   color: var(--brand-ink);
   text-align: center;
   animation: rise-in 700ms var(--ease-out) 380ms both;

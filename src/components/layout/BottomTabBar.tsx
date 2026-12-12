@@ -24,7 +24,7 @@ export function BottomTabBar() {
           {({ isActive }) => (
             <span className={styles.tabInner}>
               {isActive && <span className={styles.indicator} />}
-              <Icon size={23} strokeWidth={isActive ? 2.1 : 1.7} />
+              <Icon size={24} strokeWidth={isActive ? 2 : 1.8} />
               <span className={styles.label}>{label}</span>
             </span>
           )}
