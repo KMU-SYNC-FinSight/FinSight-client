@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toApiError } from '@/api/client'
 import { uploadVideo } from '@/api/uploads'
-import { AlertIcon, VideoIcon } from '@/components/icons'
+import { VideoIcon } from '@/components/icons'
 import { Button } from '@/components/ui/Button'
 import { queryKeys } from '@/hooks/queries'
 import { useScoreRefresh } from '@/hooks/useScoreRefresh'
@@ -14,7 +14,7 @@ import { RecordedAtField } from './RecordedAtField'
 import { ScoreRefreshNote } from './ScoreRefreshNote'
 import { UploadStepper } from './UploadStepper'
 import { VideoPreview } from './VideoPreview'
-import styles from './UploadPanel.module.css'
+import { NoticeBox } from '@/components/ui/NoticeBox'
 
 /** 영상 파일 상한. 서버 제한을 모르지만 브라우저에서 미리 막아 헛된 전송을 줄인다. */
 const MAX_VIDEO_BYTES = 500 * 1024 * 1024
@@ -87,12 +87,12 @@ export function VideoUploadSection({ storeId }: { storeId: number }) {
   const showRecordedAtError = recordedAtTouched || (Boolean(file) && recordedAt !== '')
 
   return (
-    <div className={styles.panel}>
+    <div className="flex flex-col gap-4">
       {!hasStarted && (
         <>
           <FilePickField
             accept="video/*"
-            icon={<VideoIcon size={20} strokeWidth={1.8} />}
+            icon={<VideoIcon size={20} />}
             placeholder="영상 파일 선택"
             hint="mp4, mov · 500MB까지"
             file={file}
@@ -117,12 +117,7 @@ export function VideoUploadSection({ storeId }: { storeId: number }) {
           {isTransferring && percent > 0 && <UploadProgress percent={percent} />}
 
           {(sizeError || uploadError) && (
-            <p className={styles.error} role="alert">
-              <span className={styles.errorIcon}>
-                <AlertIcon size={16} strokeWidth={2} />
-              </span>
-              {sizeError ?? uploadError}
-            </p>
+            <NoticeBox tone="danger">{sizeError ?? uploadError}</NoticeBox>
           )}
 
           <Button
@@ -140,9 +135,9 @@ export function VideoUploadSection({ storeId }: { storeId: number }) {
 
       {hasStarted && (
         <>
-          <div className={styles.statusCard}>
-            <div className={styles.statusHead}>
-              <span className={styles.statusFile}>
+          <div className="rounded-md border border-line bg-surface p-4">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <span className="min-w-0 truncate text-caption font-semibold text-ink-2">
                 {polling.data?.originalFileName ?? file?.name ?? '올린 영상'}
               </span>
             </div>
@@ -163,7 +158,7 @@ export function VideoUploadSection({ storeId }: { storeId: number }) {
             </Button>
           )}
 
-          <p className={styles.caption}>
+          <p className="text-micro text-ink-2">
             새로고침하면 진행 표시는 사라지지만, 분석은 계속돼요
           </p>
         </>

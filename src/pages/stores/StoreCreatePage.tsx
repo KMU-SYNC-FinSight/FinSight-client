@@ -4,9 +4,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toApiError } from '@/api/client'
 import { createStore } from '@/api/stores'
 import { BUSINESS_TYPES, type BusinessType } from '@/api/types'
-import { AlertIcon } from '@/components/icons'
 import { Headline, PageBody, PageFooter } from '@/components/layout/PageBody'
 import { TopBar } from '@/components/layout/TopBar'
+import { CalendarIcon, ChevronDownIcon } from '@/components/icons'
+import { NoticeBox } from '@/components/ui/NoticeBox'
 import { Button } from '@/components/ui/Button'
 import { ChipSelect } from '@/components/ui/ChipSelect'
 import { TextField } from '@/components/ui/TextField'
@@ -23,7 +24,6 @@ import {
 } from '@/lib/validation'
 import { PATHS } from '@/routes/paths'
 import { useAuthStore } from '@/store/authStore'
-import styles from './StoreCreatePage.module.css'
 
 const BUSINESS_TYPE_OPTIONS = BUSINESS_TYPES.map((value) => ({
   value,
@@ -93,24 +93,17 @@ export function StoreCreatePage() {
     <>
       <TopBar title="매장 등록" back backTo={PATHS.stores} bordered />
 
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      <form className="flex min-h-0 flex-auto flex-col" onSubmit={handleSubmit} noValidate>
         <PageBody hasFooter>
-          <div className={styles.inner}>
+          <div className="px-(--gutter)">
             <Headline
               title={'매장 정보를\n알려 주세요'}
               description="이름과 업종만 있으면 바로 등록할 수 있어요"
             />
 
-            {serverError && (
-              <p className={styles.serverError} role="alert">
-                <span className={styles.serverErrorIcon}>
-                  <AlertIcon size={17} strokeWidth={2} />
-                </span>
-                {serverError}
-              </p>
-            )}
+            {serverError && <NoticeBox tone="danger">{serverError}</NoticeBox>}
 
-            <div className={styles.fields}>
+            <div className="flex flex-col gap-6">
               <TextField
                 label="매장 이름"
                 type="text"
@@ -155,6 +148,8 @@ export function StoreCreatePage() {
               <TextField
                 label="개업일 (선택)"
                 type="date"
+                leading={<CalendarIcon size={20} />}
+                trailing={<ChevronDownIcon size={16} />}
                 value={openedAt}
                 error={openedAtError}
                 onChange={(e) => setOpenedAt(e.target.value)}

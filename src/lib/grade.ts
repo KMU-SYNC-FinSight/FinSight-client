@@ -3,9 +3,9 @@ import type { Grade, RiskLevel } from '@/api/types'
 export interface GradeMeta {
   /** 화면에 보여줄 한글 라벨 */
   label: string
-  /** CSS 변수 참조 (게이지 아크, 뱃지 등) */
+  /** 뱃지·값 글자색 (WDS 대비 규칙: 상태색 글자는 *-ink) */
   color: string
-  /** 뱃지 배경용 연한 색 */
+  /** 뱃지 배경. Figma Badge/Tone 은 모든 톤이 WDS Fill/Normal 위에 글자색만 바꾼다 */
   bg: string
   /** 게이지 아래 한 줄 설명 */
   caption: string
@@ -19,33 +19,33 @@ export interface GradeMeta {
 const GRADE_META: Record<string, GradeMeta> = {
   VERY_STABLE: {
     label: '매우 안정',
-    color: 'var(--grade-very-stable)',
-    bg: 'var(--positive-bg)',
+    color: 'var(--positive-ink)',
+    bg: 'var(--fill)',
     caption: '운영이 매우 안정적이에요',
   },
   STABLE: {
     label: '안정',
-    color: 'var(--grade-stable)',
-    bg: 'var(--info-bg)',
+    color: 'var(--info)',
+    bg: 'var(--fill)',
     caption: '운영이 안정적이에요',
   },
   CAUTION: {
     label: '주의',
-    color: 'var(--grade-caution)',
-    bg: 'var(--warning-bg)',
+    color: 'var(--warning-ink)',
+    bg: 'var(--fill)',
     caption: '일부 지표가 흔들리고 있어요',
   },
   RISK: {
     label: '위험',
-    color: 'var(--grade-risk)',
-    bg: 'var(--danger-bg)',
+    color: 'var(--danger-ink)',
+    bg: 'var(--fill)',
     caption: '운영 지표가 위험 구간에 있어요',
   },
 }
 
 const UNKNOWN_GRADE: GradeMeta = {
   label: '측정 전',
-  color: 'var(--grade-unknown)',
+  color: 'var(--ink-2)',
   bg: 'var(--neutral-bg)',
   caption: '데이터가 더 필요해요',
 }

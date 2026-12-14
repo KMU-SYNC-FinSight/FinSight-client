@@ -1,189 +1,410 @@
+@import 'tailwindcss';
 @import './tokens.css';
 
-/* ───────────────────────── reset ───────────────────────── */
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-}
-
-html {
-  /* 스크롤 체이닝이 html 까지 올라가면 홈 화면 실행 시 화면 전체가 딸려 움직인다. */
-  overscroll-behavior: none;
-  /* 폰에서는 화면 전체가 앱이므로 바깥 색이 보일 일이 없어야 한다.
-   * 여기가 회색이면 iOS 고무줄 스크롤에서 위아래로 회색이 번쩍인다. */
-  background: var(--bg);
-}
-
-body {
-  font-family: var(--font-sans);
-  font-size: var(--fs-body);
-  line-height: var(--lh-caption);
-  color: var(--ink);
-  background: var(--bg);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overscroll-behavior: none;
-  /* 길게 눌렀을 때 iOS 파란 하이라이트가 뜨지 않게 */
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* 프레임이 가운데 놓이는 넓은 화면에서만 바깥을 회색으로 둔다. */
-@media (min-width: 480px) {
-  html,
-  body {
-    background: var(--bg-outside);
-  }
-}
-
 /*
- * 홈 화면 실행(standalone) 전용.
+ * ───────────────────────── Tailwind 테마 ─────────────────────────
  *
- * iOS 는 apple-mobile-web-app-status-bar-style: black-translucent 일 때
- * 상태바가 투명해지고 그 자리에 body 배경이 비친다.
- * 앱은 항상 스플래시(/)에서 시작하므로 기본을 브랜드색으로 둬서
- * 첫 페인트부터 노란색이 시계 자리까지 차게 한다.
- * 화면이 바뀌면 useStatusBarColor 가 body 배경을 갈아 끼운다.
+ * 화면 스타일은 전부 Tailwind 클래스로 쓴다.
+ *   - 간격·크기: Tailwind 기본 스케일 (1 = 0.25rem = 4px). w-4 = 16px, p-5 = 20px.
+ *   - 색·글자·반경·그림자: tokens.css 의 값을 이름 붙여 연결한다. 기본 팔레트는 껐다.
+ *
+ * 글자 크기 유틸(text-caption 등)은 WDS 줄높이·자간까지 함께 건다.
  */
-@media (display-mode: standalone) {
-  body {
-    background: var(--brand);
-    /* 화면이 바뀔 때 상태바 색이 툭 튀지 않게. 스플래시 퇴장은 자기 길이(520ms)로 덮어쓴다. */
-    transition: background-color var(--dur-screen) var(--ease-out);
+
+/* 이름이 Tailwind 테마 변수와 겹치는 값. static: 쓰이지 않아도 :root 에 내보낸다 */
+@theme static {
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', Roboto, sans-serif;
+
+  --shadow-*: initial;
+  --shadow-card: 0 1px 2px -1px rgba(23, 23, 23, 0.1); /* WDS Shadow/Normal/Xsmall */
+  --shadow-raised: 0 2px 8px rgba(23, 23, 23, 0.08), 0 1px 4px rgba(23, 23, 23, 0.06); /* Medium */
+  --shadow-bar: 0 -1px 0 var(--line-alt);
+  --shadow-frame: 0 0 0 1px rgba(23, 23, 25, 0.05), 0 8px 40px rgba(23, 23, 25, 0.08);
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-linear: linear;
+
+  /* 앱 프레임이 가운데 세로형으로 묶이는 폭. 이보다 좁으면 화면을 꽉 채운다 */
+  --breakpoint-*: initial;
+  --breakpoint-frame: 30rem; /* 480px */
+
+  --animate-*: initial;
+  --animate-spin: spin 800ms linear infinite;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-marquee: marquee var(--dur-marquee) linear infinite;
+  --animate-screen-in: screen-in var(--dur-screen) var(--ease-out) both;
+  --animate-toast-in: toast-in 200ms var(--ease-out) both;
+  --animate-sheet-up: sheet-up 280ms var(--ease-out) both;
+  --animate-fade-in: fade-in 200ms ease-out both;
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes shimmer {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+
+  /* 기관 타일 띠: 같은 목록 두 벌을 -50% 만큼 밀면 이음매가 보이지 않는다 */
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes screen-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  /* ── 스플래시 ── */
+  @keyframes fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* 아주 살짝 커지며 사라져 화면 뒤로 물러나는 느낌을 준다. */
+  @keyframes recede {
+    to {
+      transform: scale(1.05);
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.625rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
 
-h1,
-h2,
-h3,
-h4,
-p,
-figure,
-blockquote,
-dl,
-dd {
-  margin: 0;
+/* tokens.css 를 가리키는 별칭 */
+@theme inline {
+  /* ── 색 ── */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-dim: var(--brand-dim);
+  --color-brand-wash: var(--brand-wash);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-veil: var(--on-brand-veil);
+
+  --color-ink: var(--ink);
+  --color-ink-pressed: var(--ink-pressed);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-ink-5: var(--ink-5);
+  --color-on-ink: var(--on-ink);
+  --color-on-brand: var(--on-brand);
+
+  --color-surface: var(--bg);
+  --color-surface-alt: var(--bg-alt);
+  --color-sunken: var(--bg-sunken);
+  --color-outside: var(--bg-outside);
+  --color-fill: var(--fill);
+  --color-fill-alt: var(--fill-alt);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-alt: var(--line-alt);
+  --color-track: var(--track);
+  --color-inverse: var(--inverse-bg);
+  --color-dimmer: var(--dimmer);
+
+  --color-positive: var(--positive);
+  --color-positive-ink: var(--positive-ink);
+  --color-positive-bg: var(--positive-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-bg: var(--danger-bg);
+  --color-negative: var(--negative);
+  --color-kakao: var(--kakao);
+  --color-kakao-label: var(--kakao-label);
+
+  /* ── 글자 크기 (WDS 텍스트 스타일) ── */
+  --text-*: initial;
+  --text-hero: var(--fs-hero);
+  --text-hero--line-height: var(--lh-hero);
+  --text-hero--letter-spacing: var(--ls-hero);
+  --text-display: var(--fs-display);
+  --text-display--line-height: var(--lh-display);
+  --text-display--letter-spacing: var(--ls-display);
+  --text-title: var(--fs-title);
+  --text-title--line-height: var(--lh-title);
+  --text-title--letter-spacing: var(--ls-title);
+  --text-headline: var(--fs-headline);
+  --text-headline--line-height: var(--lh-headline);
+  --text-headline--letter-spacing: var(--ls-headline);
+  --text-section: var(--fs-section);
+  --text-section--line-height: var(--lh-section);
+  --text-section--letter-spacing: var(--ls-section);
+  --text-body-lg: var(--fs-body-lg);
+  --text-body-lg--line-height: var(--lh-body-lg);
+  --text-body-lg--letter-spacing: var(--ls-body-lg);
+  --text-body: var(--fs-body);
+  --text-body--line-height: var(--lh-body2);
+  --text-body--letter-spacing: var(--ls-body);
+  --text-body-sm: var(--fs-body-sm);
+  --text-body-sm--line-height: var(--lh-body-sm);
+  --text-body-sm--letter-spacing: var(--ls-body-sm);
+  --text-caption: var(--fs-caption);
+  --text-caption--line-height: var(--lh-caption);
+  --text-caption--letter-spacing: var(--ls-caption);
+  --text-micro: var(--fs-micro);
+  --text-micro--line-height: var(--lh-micro);
+  --text-micro--letter-spacing: var(--ls-micro);
+  --text-num-xl: var(--fs-num-xl);
+  --text-num-xl--line-height: 1;
+  --text-num-xl--letter-spacing: var(--ls-num-xl);
+  --text-num-gauge-sm: var(--fs-num-gauge-sm);
+  --text-num-gauge-sm--line-height: 1;
+  --text-num-gauge-sm--letter-spacing: var(--ls-num-gauge-sm);
+  --text-num-lg: var(--fs-num-lg);
+  --text-num-lg--line-height: var(--lh-hero);
+  --text-num-lg--letter-spacing: var(--ls-num-lg);
+  --text-num-md: var(--fs-num-md);
+  --text-num-md--line-height: var(--lh-title);
+  --text-num-md--letter-spacing: var(--ls-num-md);
+  --text-input: var(--fs-input);
+  --text-input--line-height: var(--lh-body-lg);
+  --text-input--letter-spacing: var(--ls-body-lg);
+
+  /* 줄높이만 바꿀 때 (text-* 뒤에 leading-* 를 붙인다) */
+  --leading-*: initial;
+  --leading-none: 1;
+  --leading-tight: var(--lh-tight);
+  --leading-reading: var(--lh-body); /* 여러 줄 문단 */
+  --leading-hero: var(--lh-hero);
+  --leading-display: var(--lh-display);
+  --leading-title: var(--lh-title);
+  --leading-headline: var(--lh-headline);
+  --leading-section: var(--lh-section);
+  --leading-body-lg: var(--lh-body-lg);
+  --leading-body: var(--lh-body2);
+  --leading-body-sm: var(--lh-body-sm);
+  --leading-caption: var(--lh-caption);
+  --leading-micro: var(--lh-micro);
+
+  /* ── 반경 ── */
+  --radius-*: initial;
+  --radius-xs: var(--r-xs);
+  --radius-badge: var(--r-badge);
+  --radius-sm: var(--r-sm);
+  --radius-btn: var(--r-btn);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-full: var(--r-pill);
 }
 
-ul,
-ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* 가로 스크롤 영역에서 스크롤바 숨김 (캐러셀) */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-img,
-svg {
-  display: block;
-  max-width: 100%;
-}
-
-button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  /* 터치 지연 제거 */
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-button:disabled {
-  cursor: not-allowed;
-}
-
-input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* 포커스 링은 절대 제거하지 않는다. 키보드 사용자에게만 보이게 조정. */
-:focus-visible {
-  outline: 2px solid var(--info);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-:focus:not(:focus-visible) {
-  outline: none;
-}
-
-/*
- * 홈 화면에서 실행했을 때 웹페이지가 아니라 앱처럼 느껴지게.
- * 버튼·탭·아이콘을 길게 눌러도 iOS 의 확대경이나 "복사/공유" 메뉴가 뜨지 않는다.
- * 본문 글자는 선택할 수 있어야 하므로 대상에서 뺀다.
- */
-button,
-a,
-nav,
-svg,
-img,
-[role='button'] {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-/* ───────────────────────── 공통 유틸 ───────────────────────── */
-
-.num {
+/* 숫자 자리 맞춤 */
+@utility num {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
+/* ───────────────────────── base ─────────────────────────
+ * Tailwind preflight 위에 앱 고유 규칙만 더한다.
+ * 반드시 @layer base 안에 둔다 — 레이어 밖 CSS 는 유틸리티 클래스를 이겨 버린다. */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* 스크롤 체이닝이 html 까지 올라가면 홈 화면 실행 시 화면 전체가 딸려 움직인다. */
+    overscroll-behavior: none;
+    /* 폰에서는 화면 전체가 앱이므로 바깥 색이 보일 일이 없어야 한다.
+     * 여기가 회색이면 iOS 고무줄 스크롤에서 위아래로 회색이 번쩍인다. */
+    background: var(--bg);
+  }
 
-/* 가로 스크롤 영역에서 스크롤바 숨김 (캐러셀) */
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    letter-spacing: var(--ls-body);
+    line-height: var(--lh-caption);
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior: none;
+    /* 길게 눌렀을 때 iOS 파란 하이라이트가 뜨지 않게 */
+    -webkit-tap-highlight-color: transparent;
+  }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
+  /* 프레임이 가운데 놓이는 넓은 화면에서만 바깥을 회색으로 둔다. */
+  @media (min-width: 30rem) {
+    html,
+    body {
+      background: var(--bg-outside);
+    }
+  }
 
-#root {
-  min-height: 100dvh;
-}
+  /*
+   * 홈 화면 실행(standalone) 전용.
+   *
+   * iOS 는 apple-mobile-web-app-status-bar-style: black-translucent 일 때
+   * 상태바가 투명해지고 그 자리에 body 배경이 비친다.
+   * 앱은 항상 스플래시(/)에서 시작하므로 기본을 브랜드색으로 둬서
+   * 첫 페인트부터 노란색이 시계 자리까지 차게 한다.
+   * 화면이 바뀌면 useStatusBarColor 가 body 배경을 갈아 끼운다.
+   */
+  @media (display-mode: standalone) {
+    body {
+      background: var(--brand);
+      /* 화면이 바뀔 때 상태바 색이 툭 튀지 않게. 스플래시 퇴장은 자기 길이(520ms)로 덮어쓴다. */
+      transition: background-color var(--dur-screen) var(--ease-out);
+    }
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  /* 이전 reset 과 같게: 아이콘 SVG 도 부모보다 커지지 않는다 (preflight 는 img·video 만 막는다) */
+  svg {
+    max-width: 100%;
+  }
+
+  button {
+    cursor: pointer;
+    /* 터치 지연 제거 */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  /* 포커스 링은 절대 제거하지 않는다. 키보드 사용자에게만 보이게 조정. */
+  :focus-visible {
+    outline: 2px solid var(--info);
+    outline-offset: 2px;
+    border-radius: var(--r-xs);
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /*
+   * 홈 화면에서 실행했을 때 웹페이지가 아니라 앱처럼 느껴지게.
+   * 버튼·탭·아이콘을 길게 눌러도 iOS 의 확대경이나 "복사/공유" 메뉴가 뜨지 않는다.
+   * 본문 글자는 선택할 수 있어야 하므로 대상에서 뺀다.
+   */
+  button,
+  a,
+  nav,
+  svg,
+  img,
+  [role='button'] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  #root {
+    min-height: 100dvh;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AlertIcon } from '@/components/icons'
 import { formatDuration } from '@/lib/format'
-import styles from './UploadPanel.module.css'
+import { NoticeBox } from '@/components/ui/NoticeBox'
 
 interface VideoMeta {
   duration: number
@@ -36,22 +35,20 @@ export function VideoPreview({ file }: { file: File }) {
 
   if (failed) {
     return (
-      <p className={styles.previewFallback}>
-        <span className={styles.previewFallbackIcon}>
-          <AlertIcon size={16} strokeWidth={2} />
-        </span>
+      <NoticeBox tone="warning">
         이 브라우저에서는 미리 볼 수 없는 영상이에요. 그대로 올려도 되지만, 분석이 안 되면 mp4로
         바꿔서 올려 주세요.
-      </p>
+      </NoticeBox>
     )
   }
 
   return (
-    <div className={styles.preview}>
+    <div className="flex flex-col gap-2">
       {/* controls 만 두고 자동재생하지 않는다. 데이터 요금이 드는 전송 전이므로 재생은 사용자가 시작한다. */}
       <video
         key={url}
-        className={styles.previewVideo}
+        // 세로 영상이 들어와도 레터박스가 영상 프레임처럼 보이게 어두운 바탕을 깐다.
+        className="block aspect-video w-full rounded-md bg-black object-contain"
         src={url}
         controls
         playsInline
@@ -67,7 +64,7 @@ export function VideoPreview({ file }: { file: File }) {
         }}
         onError={() => setFailed(true)}
       />
-      <div className={styles.previewMeta}>
+      <div className="flex flex-col gap-0.5 text-micro text-ink-2">
         <span>미리보기 · 아직 올리지 않았어요</span>
         {meta && meta.width > 0 && (
           <span className="num">

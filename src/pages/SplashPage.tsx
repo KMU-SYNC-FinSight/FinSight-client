@@ -4,7 +4,7 @@ import { usePrefersReducedMotion } from '@/hooks/useAnimatedNumber'
 import { isStandalone } from '@/hooks/useStatusBarColor'
 import { PATHS } from '@/routes/paths'
 import { useAuthStore } from '@/store/authStore'
-import styles from './SplashPage.module.css'
+import { cn } from '@/lib/cn'
 
 /** 스플래시 전체 노출 시간 (페이드 아웃 포함). */
 const SPLASH_MS = 2400
@@ -71,10 +71,30 @@ export function SplashPage() {
     }
   }, [exiting])
 
+  /*
+   * 로고 원본이 노란 정사각형이라 화면 배경을 정확히 같은 색(--brand = 로고 실측 #FDBC03)으로 두면
+   * 로고의 배경이 화면과 이어져 마크만 떠 있는 것처럼 보인다.
+   * mix-blend-mode 는 쓰지 않는다 — multiply 는 노란색끼리 곱해져 주황으로 어두워진다.
+   *
+   * 노란색이 상태바까지 꽉 차야 하므로 배경은 화면 끝까지 칠하고, --safe-top 은 padding 으로만 더한다.
+   *
+   * 페이드 아웃(exiting): 노란 화면이 프레임의 흰 배경으로 녹아든다. 이동 시점이 이 애니메이션이
+   * 끝나는 때라서 이어지는 로그인 화면(흰 배경)과 자연스럽게 연결된다.
+   * 확대는 안쪽 콘텐츠에만 준다. 바깥을 scale 하면 노란 배경이 448px 앱 프레임 밖으로 삐져나온다.
+   * 하단 진행 바도 같은 애니메이션·같은 길이로 함께 물러난다.
+   *
+   * 애니메이션을 줄이도록 설정한 사용자에게는 정적 화면으로 보여준다 (대기 없이 바로 넘어간다).
+   */
+  const recede = exiting && 'animate-[recede_var(--splash-fade)_ease-in_both]'
+
   return (
     <div
-      className={styles.page}
-      data-exiting={exiting}
+      className={cn(
+        'relative flex min-h-dvh flex-auto flex-col items-center justify-center overflow-hidden bg-brand px-(--gutter) pt-[calc(--spacing(10)+var(--safe-top))] pb-[calc(--spacing(14)+var(--safe-bottom))] motion-reduce:animate-none',
+        exiting
+          ? 'animate-[fade-out_var(--splash-fade)_ease-in_both]'
+          : 'animate-[fade-in_460ms_ease-out_both]',
+      )}
       // 진행 바와 페이드 길이를 JS 상수 한 곳에서 관리한다.
       style={
         {
@@ -83,17 +103,37 @@ export function SplashPage() {
         } as CSSProperties
       }
     >
-      <div className={styles.stack}>
-        <img className={styles.mark} src="/logo.png" alt="" width={112} height={112} />
-        <p className={styles.wordmark}>FinSight</p>
-        <p className={styles.tagline}>
+      {/* 로고·워드마크·태그라인을 한 덩어리로 묶어 함께 페이드된다. */}
+      <div className={cn('flex flex-col items-center gap-5 motion-reduce:animate-none', recede)}>
+        <img
+          className="size-28 animate-[pop-in_820ms_var(--ease-out)_both] motion-reduce:animate-none"
+          src="/logo.png"
+          alt=""
+          width={112}
+          height={112}
+        />
+        <p className="animate-[rise-in_700ms_var(--ease-out)_220ms_both] text-hero font-bold text-on-brand motion-reduce:animate-none">
+          FinSight
+        </p>
+        <p className="-mt-2 animate-[rise-in_700ms_var(--ease-out)_380ms_both] text-center text-body leading-reading font-semibold text-brand-ink motion-reduce:animate-none">
           매장 데이터로
           <br />
           운영 안정성을 확인해요
         </p>
       </div>
-      <span className={styles.progress} aria-hidden="true">
-        <span className={styles.progressFill} />
+      {/*
+        하단 진행 표시 — 로고가 보이는 구간(--splash-hold)에 맞춰 채워진다.
+        등장 길이는 본문 문구와 같은 700ms 다. 순서만 늦게(520ms) 올라오고 속도는 같아야
+        한 화면처럼 읽힌다.
+      */}
+      <span
+        className={cn(
+          'absolute bottom-[calc(--spacing(11.5)+var(--safe-bottom))] h-0.75 w-11.5 overflow-hidden rounded-full bg-(--ink-alpha-16) motion-reduce:hidden',
+          recede || 'animate-[rise-in_700ms_var(--ease-out)_520ms_both]',
+        )}
+        aria-hidden="true"
+      >
+        <span className="block size-full origin-left animate-[grow-x_var(--splash-hold)_linear_both] rounded-full bg-ink" />
       </span>
       <span className="sr-only">FinSight를 시작해요</span>
     </div>

@@ -16,7 +16,7 @@ export function NotFoundPage() {
       <TopBar title="FinSight" bordered />
       <PageBody>
         <EmptyState
-          icon={<AlertIcon size={26} strokeWidth={1.8} />}
+          icon={<AlertIcon size={32} />}
           title="페이지를 찾지 못했어요"
           description="주소가 바뀌었거나 없어진 화면이에요"
           action={

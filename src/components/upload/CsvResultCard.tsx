@@ -1,6 +1,6 @@
 import type { SalesUploadResponse } from '@/api/types'
 import { formatNumber } from '@/lib/format'
-import styles from './UploadPanel.module.css'
+import { cn } from '@/lib/cn'
 
 /**
  * 매출 CSV 파싱 결과.
@@ -22,11 +22,20 @@ export function CsvResultCard({ result }: { result: SalesUploadResponse }) {
   ]
 
   return (
-    <div className={styles.csvGrid}>
+    <div className="mb-4 grid grid-cols-4 gap-px overflow-hidden rounded-md bg-line">
       {cells.map((cell) => (
-        <div key={cell.label} className={styles.csvCell}>
-          <span className={styles.csvCellLabel}>{cell.label}</span>
-          <span className={`${styles.csvCellValue} num`} data-tone={cell.tone}>
+        <div key={cell.label} className="bg-surface px-2 py-3 text-center">
+          <span className="block text-micro font-medium text-ink-2">{cell.label}</span>
+          <span
+            className={cn(
+              'num mt-0.5 block text-section font-semibold',
+              cell.tone === 'warning'
+                ? 'text-warning-ink'
+                : cell.tone === 'muted'
+                  ? 'text-ink-4'
+                  : 'text-ink',
+            )}
+          >
             {formatNumber(cell.value)}
           </span>
         </div>
