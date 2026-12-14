@@ -34,7 +34,7 @@ node scripts/build-logo-assets.mjs   # 로고·PWA 아이콘 재생성 (macOS)
 | 스타일 | **Tailwind CSS v4** (`@tailwindcss/vite`) + CSS 변수 토큰. CSS Modules 는 쓰지 않는다 (아래 "스타일 작성") |
 | 아이콘 | 자체 인라인 SVG (`src/components/icons`) |
 | 서체 | Pretendard Variable (`pretendard` 패키지의 dynamic-subset, `main.tsx` 에서 import). woff2 조각은 precache 하지 않고 서비스워커가 CacheFirst 로 보관 |
-| 차트 라이브러리 | 없음. 게이지는 직접 만든 SVG |
+| 차트 라이브러리 | 없음. 게이지는 직접 만든 SVG, 시간대별 막대는 flex 막대 (`HourlyChart`) |
 
 ---
 
@@ -109,8 +109,15 @@ axios 는 2xx 를 성공으로 보므로 문제없지만, 상태 코드를 직�
 
 **6. 남의 매장·없는 매장은 403 이 아니라 404 `STORE_NOT_FOUND`** 다. 존재 여부를 숨기는 설계다.
 
-**7. 매출 CSV 컬럼은 `date,salesAmount,transactionCount`** 다 (스펙에 없어 실측).
-같은 날짜 재업로드 시 `updatedRows` 로 집계되고, 형식이 깨진 행은 `skippedRows` 로 빠진다.
+**7. 매출 CSV 는 헤더로 두 형식을 구분한다** (서버 #15).
+
+- 날짜별: `date,salesAmount,transactionCount`
+- 시간대별: `date,hour,salesAmount,transactionCount` (hour 0~23)
+
+같은 날짜(시간대별은 같은 날짜·시간대) 재업로드 시 `updatedRows` 로 집계되고, 형식이 깨진 행
+(hour 범위 밖 포함)은 `skippedRows` 로 빠진다. 시간대별로 올리면 그 날짜의 일 매출은 시간대 합계로 바뀌고,
+날짜별로 다시 올리면 그 날짜의 시간대 내역은 지워진다. 시간대별 차트는 시간대별로 올린 날짜만 채워진다.
+형식 안내는 `SalesUploadSection` 의 `CsvFormatGuide` 가 보여준다.
 
 **8. 분석할 수 없는 영상은 `FAILED` 가 아니라 `UPLOADED` 에 머문다**
 
@@ -121,6 +128,18 @@ axios 는 2xx 를 성공으로 보므로 문제없지만, 상태 코드를 직�
 
 정상 영상은 매우 빨리 `COMPLETED` 가 되어 `PROCESSING` 을 못 볼 수 있다.
 `UploadStepper` 는 단계 건너뜀을 정상 처리한다 (지나간 단계를 done 으로 표시).
+
+**9. 운영 점수는 업로드 뒤 서버가 비동기로 다시 계산한다**
+
+업로드 응답(또는 영상 `COMPLETED`) 시점에는 데이터만 저장돼 있고, 점수는 서버가 커밋 뒤 이벤트로 다시 계산한다.
+그래서 바로 대시보드를 읽으면 **예전 점수가 올 수 있다.** 기다리는 기준은 대시보드의 `scoreCalculatedAt` 이다
+(서버 #17, 아래 "업로드 폴링 규약" 참고).
+
+**10. `GET /dashboard/hourly` 는 기간을 비우면 서버가 정한다**
+
+시간대별 데이터가 있는 마지막 날짜까지 7일이다(없으면 오늘까지). 응답의 `from`/`to` 를 그대로 보여준다.
+`hours` 는 항상 24개이고 값이 없는 칸은 `null` 이다 — 0 과 구분해 막대를 그리지 않는다.
+최대 31일, 넘기면 400 `INVALID_DATE_RANGE`.
 
 ### 인증
 
@@ -179,7 +198,15 @@ datetime-local 은 `step` 을 줘도 브라우저마다 분 칸을 그대로 보
 - **상한 5분** (`POLL_TIMEOUT_MS`). 넘기면 멈추고 `isTimedOut` 을 세워 "분석이 늦어지고 있어요" 안내를 띄운다
   (영상은 mp4 로 다시 올리라는 안내까지 — `UploadStepper` 의 `stalledMessage`).
   백엔드가 처리 예상 시간을 주지 않으므로 클라이언트가 상한을 정한다.
-- `COMPLETED` 가 되면 해당 매장의 `dashboard` / `report` 쿼리를 무효화해 새 값을 읽게 한다.
+- `COMPLETED` 가 되면(CSV 는 업로드 응답을 받으면) **`useScoreRefresh` 가 새 점수를 기다린다.**
+  - 업로드를 보내기 직전 `prepare()` 가 대시보드를 읽어 `scoreCalculatedAt` 을 기억한다.
+  - 저장된 뒤 `start()` 가 2초마다 대시보드를 다시 읽고, 계산 시각이 달라지면 새 점수로 보고
+    `report` · `hourlyDashboard` 쿼리를 무효화한다. 점수 값이 같아도 계산 시각은 바뀌므로 무한 대기가 없다.
+  - 상한 30초 (`SCORE_REFRESH_TIMEOUT_MS`). 넘기면 "잠시 뒤 대시보드에서 확인해 주세요" 안내로 끝낸다
+    (재계산이 실패하면 서버는 15분 뒤 재처리한다).
+  - `prepare()` 가 실패하면 업로드는 그대로 보내고 기다리지 않는다 (예전처럼 캐시만 비운다).
+  - 상태는 `ScoreRefreshNote` 가 단계 표시 아래 한 줄로 보여준다. 점수 계산은 업로드 처리 상태에 없는 단계라
+    `UploadStepper` 에 섞지 않는다.
 - `FAILED` 응답은 **어느 단계에서 실패했는지 알려주지 않는다.**
   `UploadStepper` 가 도달했던 마지막 단계를 기억해 그 자리에 실패를 표시한다.
 
@@ -206,7 +233,7 @@ datetime-local 은 `step` 을 줘도 브라우저마다 분 칸을 그대로 보
 | 로그아웃 API 없음 | 클라이언트에서 토큰 폐기 + react-query 캐시 `clear()` |
 | 에러 응답 스키마 없음 | 실제 봉투는 `{code, message, errors, timestamp}`. `toApiError()` 가 `code` + `message` 를 뽑고, 없으면 상태 코드별 기본 문구로 폴백. 분기는 `API_CODES` 로 |
 | `GET /report` 가 점수 산출 전 404 | `SCORE_NOT_READY` 코드로 구분해 오류가 아닌 빈 상태로 표시 |
-| CSV 컬럼 형식 미기재 | 실측 `date,salesAmount,transactionCount` |
+| CSV 컬럼 형식 미기재 | 서버 코드 기준 날짜별·시간대별 두 형식 (위 7번) |
 | 분석 불가 영상이 `FAILED` 로 안 감 | `UPLOADED` 에 머무름 → 5분 폴링 상한이 실제 종료 경로 |
 | `grade`·`riskLevel` 이 enum 이 아닌 자유 string | `src/lib/grade.ts` 의 매핑 테이블 + 회색 폴백. 모르는 값은 원문을 그대로 표시 |
 | 토큰 만료 시각 정보 없음 | 401 응답만이 세션 만료 신호 |
@@ -704,14 +731,14 @@ body 배경을 직접 만지는 코드는 **반드시 `isStandalone()` 으로 �
 src/
 ├─ api/          openapi.json 대응 계층 (types / endpoints / client / 도메인별 함수)
 ├─ store/        zustand — authStore (세션, selectedStoreId)
-├─ hooks/        queries · useUploadPolling · useAnimatedNumber
+├─ hooks/        queries · useUploadPolling · useScoreRefresh · useAnimatedNumber
 ├─ routes/       paths · RequireAuth · layouts
 ├─ components/
 │  ├─ layout/    AppFrame · TopBar · BottomTabBar · PageBody
 │  ├─ ui/        Button · TextField · ChipSelect · Surface(Card/Section/ListRow) · Badge · States · Toast
 │  ├─ score/     ScoreGauge · ScoreCarousel
-│  ├─ upload/    FilePickField · VideoPreview · UploadStepper · CsvResultCard · Video/SalesUploadSection
-│  ├─ dashboard/ MetricGrid
+│  ├─ upload/    FilePickField · VideoPreview · UploadStepper · ScoreRefreshNote · CsvResultCard · Video/SalesUploadSection
+│  ├─ dashboard/ MetricGrid · HourlyChart
 │  ├─ icons/     인라인 SVG 아이콘
 │  └─ brand/     Wordmark
 ├─ pages/        auth · stores · dashboard · report · my

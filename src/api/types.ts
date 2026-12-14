@@ -181,8 +181,40 @@ export interface DashboardResponse {
   operationScore?: number | null
   grade?: Grade | null
   riskLevel?: RiskLevel | null
+  /**
+   * 운영 점수를 마지막으로 계산한 시각 (오프셋 없는 로컬 일시, 예: "2026-11-03T14:05:12.123456").
+   * 점수는 업로드 뒤 서버가 비동기로 다시 계산하므로, 업로드 전 값과 달라지면 새 점수가 반영된 것이다.
+   * 값이 같아도 재계산할 때마다 바뀐다. 점수가 없으면 null.
+   */
+  scoreCalculatedAt?: string | null
   visitorMetrics?: VisitorMetrics | null
   salesMetrics?: SalesMetrics | null
+}
+
+/** 한 시간대(0~23시)의 조회 기간 합계. 데이터가 없는 항목은 null 이다. */
+export interface HourlyMetrics {
+  hour: number
+  /** 시간대별 매출 CSV 를 올린 날짜만 합친 값. 없으면 null */
+  salesAmount: number | null
+  transactionCount: number | null
+  /** 영상에서 센 방문객 수 합계. 없으면 null */
+  visitorCount: number | null
+  /** 매출·방문이 둘 다 있는 날짜만으로 계산한 방문객당 매출. 없으면 null */
+  salesPerVisitor: number | null
+}
+
+/**
+ * `GET /api/stores/{id}/dashboard/hourly` 응답.
+ * 기간을 비우면 서버가 시간대별 데이터가 있는 마지막 날짜까지 7일로 정해 from/to 에 담아 준다.
+ */
+export interface HourlyDashboardResponse {
+  storeId: number
+  /** yyyy-MM-dd (포함) */
+  from: string
+  /** yyyy-MM-dd (포함) */
+  to: string
+  /** 항상 24개, hour 오름차순 */
+  hours: HourlyMetrics[]
 }
 
 /* ───────────────────────── Report ───────────────────────── */

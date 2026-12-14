@@ -1,5 +1,5 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
-import { getDashboard } from '@/api/dashboard'
+import { getDashboard, getHourlyDashboard } from '@/api/dashboard'
 import { getReport } from '@/api/report'
 import { getMyStores, getStore } from '@/api/stores'
 import { getMe } from '@/api/user'
@@ -10,6 +10,8 @@ export const queryKeys = {
   stores: ['stores'] as const,
   store: (storeId: number) => ['store', storeId] as const,
   dashboard: (storeId: number) => ['dashboard', storeId] as const,
+  /** dashboard 키 아래에 두어 dashboard(storeId) 무효화 때 함께 새로 읽힌다. */
+  hourlyDashboard: (storeId: number) => ['dashboard', storeId, 'hourly'] as const,
   report: (storeId: number) => ['report', storeId] as const,
   upload: (uploadId: number) => ['upload', uploadId] as const,
 }
@@ -59,6 +61,15 @@ export function useStoreDashboards(storeIds: number[]) {
       queryKey: queryKeys.dashboard(id),
       queryFn: () => getDashboard(id),
     })),
+  })
+}
+
+/** 시간대별 매출·방문. 기간은 서버 기본값(데이터가 있는 마지막 날짜까지 7일)을 쓴다. */
+export function useHourlyDashboard(storeId: number | null) {
+  return useQuery({
+    queryKey: queryKeys.hourlyDashboard(storeId ?? 0),
+    queryFn: () => getHourlyDashboard(storeId as number),
+    enabled: storeId !== null,
   })
 }
 

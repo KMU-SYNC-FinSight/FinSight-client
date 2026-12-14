@@ -16,11 +16,12 @@ import { Badge } from '@/components/ui/Badge'
 import { DashboardSkeleton } from '@/components/ui/Skeletons'
 import { ErrorState } from '@/components/ui/States'
 import { ListRow } from '@/components/ui/Surface'
+import { HourlyChart } from '@/components/dashboard/HourlyChart'
 import { MetricCard, type Metric } from '@/components/dashboard/MetricGrid'
 import { ScoreCarousel } from '@/components/score/ScoreCarousel'
 import { ScoreFormulaSheet } from '@/components/score/ScoreFormulaSheet'
 import { ScoreGauge } from '@/components/score/ScoreGauge'
-import { useDashboard, useReport } from '@/hooks/queries'
+import { useDashboard, useHourlyDashboard, useReport } from '@/hooks/queries'
 import {
   congestionLabel,
   congestionTone,
@@ -41,6 +42,7 @@ export function DashboardPage() {
   const dashboard = useDashboard(isValidId ? storeId : null)
   // 게이지 옆 슬라이드에 쓸 summary/evidence 는 리포트 API 에만 있어 함께 호출한다.
   const report = useReport(isValidId ? storeId : null)
+  const hourly = useHourlyDashboard(isValidId ? storeId : null)
 
   if (!isValidId) {
     return (
@@ -121,6 +123,13 @@ export function DashboardPage() {
                 icon={<TableIcon size={20} />}
                 emptyNotice="매출 파일을 올리면 매출 지표를 보여드려요"
                 metrics={salesMetrics(data)}
+              />
+
+              <HourlyChart
+                data={hourly.data}
+                isPending={hourly.isPending}
+                isError={hourly.isError}
+                onRetry={() => hourly.refetch()}
               />
             </div>
 

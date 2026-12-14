@@ -16,6 +16,8 @@ export const ENDPOINTS = {
     create: '/api/stores',
     detail: (storeId: number) => `/api/stores/${storeId}`,
     dashboard: (storeId: number) => `/api/stores/${storeId}/dashboard`,
+    /** 시간대별 매출·방문 (from/to 쿼리, 비우면 서버 기본 7일) */
+    dashboardHourly: (storeId: number) => `/api/stores/${storeId}/dashboard/hourly`,
     report: (storeId: number) => `/api/stores/${storeId}/report`,
     /** 영상 업로드 (multipart, 비동기) */
     videos: (storeId: number) => `/api/stores/${storeId}/videos`,
